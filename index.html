@@ -3,420 +3,1164 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>專題靈感收集與整合發想板</title>
-  <!-- Tailwind CSS CDN -->
+  <title>整合式專題戰略與協作工作台</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Noto Sans TC & Inter -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
   <script>
     tailwind.config = {
       theme: {
         extend: {
           fontFamily: {
             sans: ['"Noto Sans TC"', 'Inter', 'sans-serif'],
-          }
-        }
-      }
-    }
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            obsidian: '#0B1120',
+            slatecanvas: '#F4F5F7',
+          },
+        },
+      },
+    };
   </script>
   <style>
-    /* 自訂捲軸樣式，讓對話框更清爽 */
+    :root {
+      color-scheme: light;
+    }
+
+    body {
+      font-family: "Noto Sans TC", "Inter", sans-serif;
+      background-color: #F4F5F7;
+      color: #0F172A;
+    }
+
+    .font-mono-tabular {
+      font-family: "JetBrains Mono", monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
     .custom-scrollbar::-webkit-scrollbar {
       width: 6px;
       height: 6px;
     }
+
     .custom-scrollbar::-webkit-scrollbar-track {
       background: transparent;
     }
+
     .custom-scrollbar::-webkit-scrollbar-thumb {
-      background-color: rgba(148, 163, 184, 0.4);
+      background-color: rgba(100, 116, 139, 0.35);
       border-radius: 9999px;
     }
+
     .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-      background-color: rgba(100, 116, 139, 0.6);
+      background-color: rgba(71, 85, 105, 0.55);
     }
 
-    /* AI Markdown 內容排版美化 */
     .ai-prose h2 {
-      font-size: 1.2rem;
-      font-weight: 700;
-      color: #1e293b;
-      margin-top: 1.25rem;
-      margin-bottom: 0.5rem;
-      padding-bottom: 0.35rem;
-      border-bottom: 1px solid #e2e8f0;
-    }
-    .ai-prose h3 {
       font-size: 1.05rem;
-      font-weight: 600;
-      color: #334155;
-      margin-top: 1rem;
-      margin-bottom: 0.35rem;
+      font-weight: 700;
+      color: #0F172A;
+      margin-top: 1.15rem;
+      margin-bottom: 0.45rem;
+      padding-bottom: 0.3rem;
+      border-bottom: 1px solid #E2E8F0;
     }
+
+    .ai-prose h2:first-child {
+      margin-top: 0;
+    }
+
+    .ai-prose h3 {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #1E293B;
+      margin-top: 0.85rem;
+      margin-bottom: 0.3rem;
+    }
+
     .ai-prose p {
-      margin-bottom: 0.65rem;
+      margin-bottom: 0.55rem;
       line-height: 1.7;
       color: #334155;
+      font-size: 0.875rem;
     }
-    .ai-prose ul, .ai-prose ol {
-      margin-left: 1.25rem;
-      margin-bottom: 0.75rem;
+
+    .ai-prose ul,
+    .ai-prose ol {
+      margin-left: 1.15rem;
+      margin-bottom: 0.65rem;
       list-style-type: disc;
       color: #334155;
+      font-size: 0.875rem;
     }
+
     .ai-prose li {
-      margin-bottom: 0.35rem;
-      line-height: 1.65;
+      margin-bottom: 0.3rem;
+      line-height: 1.6;
     }
+
     .ai-prose strong {
-      color: #0f172a;
+      color: #0F172A;
       font-weight: 600;
+    }
+
+    .drawer-backdrop {
+      transition: opacity 0.2s ease;
+    }
+
+    .drawer-panel {
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
     }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col antialiased selection:bg-indigo-100 selection:text-indigo-800">
-
-  <!-- 頂部導覽與工作區列 -->
-  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
-    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 py-3">
-      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
-        
-        <!-- 左側：可編輯專題標題與同步狀態 -->
+<body class="min-h-screen flex flex-col bg-[#F4F5F7] text-slate-900 antialiased selection:bg-slate-900 selection:text-white">
+  <!-- 頂部高管戰略指揮列 -->
+  <header class="sticky top-0 z-30 bg-[#0B1120] text-slate-100 border-b border-slate-800/90">
+    <div class="max-w-[1680px] mx-auto px-4 sm:px-6 py-3">
+      <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
+        <!-- 左側：漢堡側邊總覽觸發鈕 + 品牌標誌 + 專案名稱 + 即時遙測 -->
         <div class="flex items-start sm:items-center gap-3 min-w-0">
-          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white flex items-center justify-center shadow-sm shrink-0">
+          <button
+            id="hamburgerBtn"
+            type="button"
+            aria-label="開啟側邊總覽"
+            class="mt-0.5 sm:mt-0 w-10 h-10 rounded-lg border border-slate-700 bg-slate-900/90 hover:bg-slate-800 hover:border-slate-600 text-slate-200 flex items-center justify-center shrink-0 transition-colors"
+            title="側邊總覽 (Drawer)"
+          >
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
+
+          <!-- 幾何向量 Logo -->
+          <div class="w-10 h-10 rounded-lg border border-slate-700 bg-slate-900 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5 text-sky-400" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <rect x="3" y="3" width="7" height="7" rx="1" stroke-width="1.6" />
+              <rect x="14" y="3" width="7" height="7" rx="1" stroke-width="1.6" />
+              <rect x="3" y="14" width="7" height="7" rx="1" stroke-width="1.6" />
+              <path d="M14 17.5h7M17.5 14v7" stroke-width="1.6" stroke-linecap="round" />
             </svg>
           </div>
+
           <div class="min-w-0 flex-1">
-            <div class="flex items-center gap-2 flex-wrap">
+            <div class="flex items-center gap-2.5 flex-wrap">
+              <span class="font-mono-tabular text-[11px] tracking-wider uppercase text-slate-400">
+                EXEC WORKSPACE · 07 NODES
+              </span>
+              <span class="text-slate-700">|</span>
               <input
                 id="projectTitleInput"
                 type="text"
-                value="專題靈感發想空間"
+                value="企業級智慧營運專題戰略案"
                 aria-label="專題標題"
-                class="text-lg sm:text-xl font-bold text-slate-900 bg-transparent border border-transparent hover:border-slate-200 focus:border-indigo-400 focus:bg-white rounded-lg px-2 py-0.5 -ml-2 outline-none transition-all w-full sm:w-auto max-w-xs sm:max-w-md truncate"
+                class="text-base sm:text-lg font-bold text-white bg-transparent border border-transparent hover:border-slate-700 focus:border-sky-500 focus:bg-slate-900 rounded-md px-2 py-0.5 -ml-2 outline-none transition-all w-full sm:w-auto max-w-xs sm:max-w-md truncate"
                 placeholder="輸入專題名稱..."
               />
-              <!-- 即時同步狀態 -->
-              <span id="syncStatusBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200/80 shrink-0">
-                <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
-                連線中...
+              <span
+                id="syncStatusBadge"
+                class="font-mono-tabular inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded text-[11px] font-medium bg-slate-900 text-emerald-400 border border-slate-700/90 shrink-0"
+              >
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                LOCAL PERSISTENCE
               </span>
             </div>
-            <p class="text-xs text-slate-500 mt-0.5 flex items-center gap-2 flex-wrap">
-              <span>7 人專題協作靈感收集與 AI 整合發想板</span>
-              <span class="text-slate-300">•</span>
-              <span>已收集 <strong id="totalIdeasCount" class="text-indigo-600 font-semibold">0</strong> 則靈感</span>
-            </p>
+
+            <div class="flex items-center gap-3 mt-1 text-xs text-slate-400 flex-wrap font-mono-tabular">
+              <span>NOTES <strong id="totalIdeasCount" class="text-slate-200 font-semibold">0</strong></span>
+              <span class="text-slate-700">/</span>
+              <span>PINNED MILESTONES <strong id="headerPinnedCount" class="text-amber-300 font-semibold">0</strong></span>
+              <span class="text-slate-700">/</span>
+              <span>DUE / OVERDUE TASKS <strong id="headerDueTasksCount" class="text-sky-300 font-semibold">0</strong></span>
+            </div>
           </div>
         </div>
 
-        <!-- 右側：頁籤切換與功能按鈕 -->
+        <!-- 右側：四模組分段切換器 + 提醒中心 + 範例/匯出 -->
         <div class="flex items-center justify-between sm:justify-end gap-2 flex-wrap">
-          <!-- 檢視切換 Tabs -->
-          <div class="inline-flex bg-slate-100 p-1 rounded-xl border border-slate-200/60">
+          <nav aria-label="主要模組切換" class="inline-flex bg-slate-900/95 p-1 rounded-lg border border-slate-800 overflow-x-auto max-w-full">
             <button
-              id="tabWallBtn"
-              onclick="switchTab('wall')"
-              class="px-3.5 py-1.5 rounded-lg text-sm font-semibold transition-all bg-white text-indigo-700 shadow-sm flex items-center gap-1.5"
+              id="tabBtn-matrix"
+              type="button"
+              onclick="window.switchModule('matrix')"
+              class="module-tab-btn px-3 py-1.5 rounded-md text-xs font-semibold transition-all bg-slate-100 text-slate-900 whitespace-nowrap"
             >
-              <span>💬</span>
-              <span>7位組員靈感牆</span>
+              01 · 7 節點靈感矩陣
             </button>
             <button
-              id="tabHubBtn"
-              onclick="switchTab('hub')"
-              class="px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all text-slate-600 hover:text-slate-900 flex items-center gap-1.5"
+              id="tabBtn-hub"
+              type="button"
+              onclick="window.switchModule('hub')"
+              class="module-tab-btn px-3 py-1.5 rounded-md text-xs font-medium transition-all text-slate-400 hover:text-slate-100 whitespace-nowrap"
             >
-              <span>✨</span>
-              <span>整合發想中心</span>
+              02 · AI 戰略整合中心
             </button>
-          </div>
+            <button
+              id="tabBtn-calendar"
+              type="button"
+              onclick="window.switchModule('calendar')"
+              class="module-tab-btn px-3 py-1.5 rounded-md text-xs font-medium transition-all text-slate-400 hover:text-slate-100 whitespace-nowrap"
+            >
+              03 · 里程碑行事曆
+            </button>
+            <button
+              id="tabBtn-todos"
+              type="button"
+              onclick="window.switchModule('todos')"
+              class="module-tab-btn px-3 py-1.5 rounded-md text-xs font-medium transition-all text-slate-400 hover:text-slate-100 whitespace-nowrap"
+            >
+              04 · 時程規劃待辦清單
+            </button>
+          </nav>
 
-          <!-- 載入範例按鈕 (當沒有靈感時特別明顯，或隨時可用) -->
           <button
-            id="loadSampleBtn"
-            onclick="confirmLoadSamples()"
-            class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200/70 transition-colors flex items-center gap-1.5"
-            title="載入 7 位組員的範例靈感快速體驗"
+            type="button"
+            onclick="window.openReminderModal()"
+            class="relative px-3 py-2 rounded-lg text-xs font-medium bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700 transition-colors flex items-center gap-1.5 shrink-0"
+            title="檢視即將到期與提醒通知"
           >
-            <span>⚡</span>
-            <span class="hidden sm:inline">載入範例靈感</span>
-            <span class="sm:hidden">範例</span>
+            <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+            </svg>
+            <span>提醒</span>
+            <span id="reminderBadgeCount" class="font-mono-tabular px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40 text-[11px]">
+              0
+            </span>
           </button>
 
-          <!-- 匯出 Markdown 按鈕 -->
           <button
-            onclick="exportToMarkdown()"
-            class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-white text-slate-700 hover:bg-slate-50 border border-slate-200 shadow-xs transition-colors flex items-center gap-1.5"
-            title="匯出所有靈感、AI 整合結果與團隊共識為 Markdown 檔案"
+            type="button"
+            onclick="window.confirmLoadSamples()"
+            class="px-3 py-2 rounded-lg text-xs font-medium bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700 transition-colors shrink-0"
+            title="載入完整範例資料（靈感、里程碑、待辦）"
           >
-            <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            載入範例
+          </button>
+
+          <button
+            type="button"
+            onclick="window.exportToMarkdown()"
+            class="px-3 py-2 rounded-lg text-xs font-semibold bg-sky-600 hover:bg-sky-500 text-white transition-colors flex items-center gap-1.5 shrink-0"
+            title="匯出完整戰略紀要 Markdown"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
             </svg>
-            <span class="hidden sm:inline">匯出紀錄</span>
+            <span>匯出紀要</span>
           </button>
         </div>
       </div>
     </div>
   </header>
 
-  <!-- 主內容區域 -->
-  <main class="flex-1 max-w-[1600px] w-full mx-auto px-4 sm:px-6 py-5">
+  <!-- 提醒觸發橫幅（當有到期或提前提醒時顯示） -->
+  <div id="activeReminderBanner" class="hidden bg-amber-50 border-b border-amber-200 text-amber-950">
+    <div class="max-w-[1680px] mx-auto px-4 sm:px-6 py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+      <div class="flex items-center gap-2.5 text-xs sm:text-sm min-w-0">
+        <span class="font-mono-tabular px-2 py-0.5 rounded bg-amber-900 text-amber-50 text-[11px] font-semibold shrink-0">
+          REMINDER
+        </span>
+        <p id="activeReminderText" class="font-medium truncate"></p>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button
+          type="button"
+          onclick="window.snoozeCurrentReminder()"
+          class="px-2.5 py-1 rounded border border-amber-300 bg-white hover:bg-amber-100/70 text-xs font-medium text-amber-900 transition-colors"
+        >
+          延後 15 分鐘
+        </button>
+        <button
+          type="button"
+          onclick="window.acknowledgeCurrentReminder()"
+          class="px-2.5 py-1 rounded bg-slate-900 hover:bg-slate-800 text-xs font-medium text-white transition-colors"
+        >
+          已知悉
+        </button>
+      </div>
+    </div>
+  </div>
 
-    <!-- 新手引導提示條 (當靈感總數為 0 時顯示) -->
-    <div id="emptyOnboardingBanner" class="hidden mb-5 bg-gradient-to-r from-indigo-50 via-violet-50 to-sky-50 border border-indigo-200/70 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-      <div class="flex items-start gap-3">
-        <div class="text-2xl">🚀</div>
-        <div>
-          <h2 class="font-bold text-slate-800 text-sm sm:text-base">歡迎來到 7 人專題靈感發想空間！</h2>
-          <p class="text-xs sm:text-sm text-slate-600 mt-0.5">
-            請各位組員選擇自己的專屬對話框，點擊名稱即可修改姓名，並隨時輸入靈感。收集完成後，切換到「✨ 整合發想中心」即可一鍵整合所有人的想法！
-          </p>
-        </div>
+  <!-- 漢堡側邊總覽 Drawer -->
+  <div id="drawerBackdrop" onclick="window.closeDrawer()" class="drawer-backdrop fixed inset-0 z-40 hidden bg-slate-950/60 opacity-0"></div>
+  <aside
+    id="sideDrawer"
+    aria-label="側邊總覽"
+    class="drawer-panel fixed top-0 left-0 bottom-0 z-50 w-80 sm:w-96 bg-[#0B1120] text-slate-100 border-r border-slate-800 -translate-x-full flex flex-col"
+  >
+    <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
+      <div>
+        <div class="font-mono-tabular text-[11px] tracking-wider uppercase text-sky-400">EXECUTIVE DRAWER</div>
+        <h2 class="text-base font-bold text-white mt-0.5">專案側邊總覽</h2>
       </div>
       <button
-        onclick="loadSampleIdeas()"
-        class="shrink-0 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium shadow-sm transition-colors"
+        type="button"
+        onclick="window.closeDrawer()"
+        aria-label="關閉側邊總覽"
+        class="w-8 h-8 rounded-lg border border-slate-800 hover:bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center transition-colors"
       >
-        ✨ 立即載入範例靈感試玩
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+        </svg>
       </button>
     </div>
 
-    <!-- ========================================== -->
-    <!-- 檢視 1：7 位組員靈感牆 (7 Member Chat Boxes) -->
-    <!-- ========================================== -->
-    <section id="wallView" class="block">
-      <!-- 7 個組員卡片響應式網格 -->
-      <div id="memberGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5">
-        <!-- 由 JavaScript 動態渲染 7 個對話框 -->
+    <div class="flex-1 overflow-y-auto p-5 space-y-6 custom-scrollbar">
+      <!-- 即時總覽指標 -->
+      <div class="rounded-xl border border-slate-800 bg-slate-900/80 p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="text-xs text-slate-400">目前專案</span>
+          <span class="font-mono-tabular text-[11px] text-emerald-400">ACTIVE</span>
+        </div>
+        <p id="drawerProjectTitle" class="text-sm font-bold text-white truncate">企業級智慧營運專題戰略案</p>
+        <div class="grid grid-cols-3 gap-2 pt-1 border-t border-slate-800/90 font-mono-tabular">
+          <div>
+            <div class="text-[10px] text-slate-400">靈感筆記</div>
+            <div id="drawerStatNotes" class="text-base font-semibold text-white mt-0.5">0</div>
+          </div>
+          <div>
+            <div class="text-[10px] text-slate-400">釘選行程</div>
+            <div id="drawerStatPinned" class="text-base font-semibold text-amber-300 mt-0.5">0</div>
+          </div>
+          <div>
+            <div class="text-[10px] text-slate-400">待辦任務</div>
+            <div id="drawerStatTodos" class="text-base font-semibold text-sky-300 mt-0.5">0</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 主模組導覽 -->
+      <div>
+        <div class="font-mono-tabular text-[11px] tracking-wider uppercase text-slate-400 mb-2.5">
+          工作區模組導覽
+        </div>
+        <div class="space-y-1.5">
+          <button
+            type="button"
+            onclick="window.switchModule('matrix'); window.closeDrawer();"
+            class="w-full text-left px-3.5 py-2.5 rounded-lg border border-slate-800/90 bg-slate-900/50 hover:bg-slate-800/90 hover:border-slate-700 transition-colors flex items-center justify-between"
+          >
+            <div>
+              <div class="text-sm font-semibold text-white">7 節點靈感矩陣</div>
+              <div class="text-xs text-slate-400">M-01 至 M-07 成員洞察與標籤收集</div>
+            </div>
+            <span class="font-mono-tabular text-xs text-slate-400">01</span>
+          </button>
+
+          <button
+            type="button"
+            onclick="window.switchModule('hub'); window.closeDrawer();"
+            class="w-full text-left px-3.5 py-2.5 rounded-lg border border-slate-800/90 bg-slate-900/50 hover:bg-slate-800/90 hover:border-slate-700 transition-colors flex items-center justify-between"
+          >
+            <div>
+              <div class="text-sm font-semibold text-white">AI 戰略整合中心</div>
+              <div class="text-xs text-slate-400">多維度交叉分析、提案生成與共識備忘</div>
+            </div>
+            <span class="font-mono-tabular text-xs text-slate-400">02</span>
+          </button>
+
+          <button
+            type="button"
+            onclick="window.switchModule('calendar'); window.closeDrawer();"
+            class="w-full text-left px-3.5 py-2.5 rounded-lg border border-slate-800/90 bg-slate-900/50 hover:bg-slate-800/90 hover:border-slate-700 transition-colors flex items-center justify-between"
+          >
+            <div>
+              <div class="text-sm font-semibold text-white">里程碑行事曆</div>
+              <div class="text-xs text-slate-400">重點行程釘選、插入排程與到期提醒</div>
+            </div>
+            <span class="font-mono-tabular text-xs text-amber-300">03</span>
+          </button>
+
+          <button
+            type="button"
+            onclick="window.switchModule('todos'); window.closeDrawer();"
+            class="w-full text-left px-3.5 py-2.5 rounded-lg border border-slate-800/90 bg-slate-900/50 hover:bg-slate-800/90 hover:border-slate-700 transition-colors flex items-center justify-between"
+          >
+            <div>
+              <div class="text-sm font-semibold text-white">時程規劃待辦清單</div>
+              <div class="text-xs text-slate-400">預計完成時程、進度追蹤與逾期警示</div>
+            </div>
+            <span class="font-mono-tabular text-xs text-sky-300">04</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 已釘選重點行程快速檢視 -->
+      <div>
+        <div class="flex items-center justify-between mb-2">
+          <span class="font-mono-tabular text-[11px] tracking-wider uppercase text-amber-300">
+            已釘選重點行程
+          </span>
+          <button
+            type="button"
+            onclick="window.switchModule('calendar'); window.closeDrawer();"
+            class="text-xs text-sky-400 hover:underline"
+          >
+            管理行程
+          </button>
+        </div>
+        <div id="drawerPinnedEventsList" class="space-y-2">
+          <!-- 動態渲染 -->
+        </div>
+      </div>
+
+      <!-- 7 位成員快速跳轉 -->
+      <div>
+        <div class="font-mono-tabular text-[11px] tracking-wider uppercase text-slate-400 mb-2">
+          7 位成員節點快速定位
+        </div>
+        <div id="drawerMemberJumpList" class="grid grid-cols-1 gap-1.5">
+          <!-- 動態渲染 -->
+        </div>
+      </div>
+    </div>
+
+    <div class="p-4 border-t border-slate-800 bg-slate-950/60 flex items-center justify-between text-xs text-slate-400">
+      <span>按 ESC 可關閉總覽</span>
+      <button
+        type="button"
+        onclick="window.confirmResetAll()"
+        class="text-rose-400 hover:text-rose-300 font-medium transition-colors"
+      >
+        重設工作區資料
+      </button>
+    </div>
+  </aside>
+
+  <!-- 主內容區 -->
+  <main class="flex-1 max-w-[1680px] w-full mx-auto px-4 sm:px-6 py-5 space-y-5">
+    <!-- 空狀態引導條 -->
+    <div
+      id="emptyOnboardingBanner"
+      class="hidden bg-white border border-slate-200 rounded-xl p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
+    >
+      <div class="min-w-0">
+        <div class="font-mono-tabular text-[11px] tracking-wider uppercase text-slate-500">
+          WORKSPACE READY · INITIALIZATION
+        </div>
+        <h2 class="text-sm sm:text-base font-bold text-slate-900 mt-0.5">
+          建立 7 位成員的靈感矩陣、里程碑行事曆與時程待辦
+        </h2>
+        <p class="text-xs sm:text-sm text-slate-600 mt-1">
+          可直接於各節點輸入洞察，或載入一組完整的企業專題示範資料，立即體驗 AI 整合、釘選提醒與時程排程。
+        </p>
+      </div>
+      <button
+        type="button"
+        onclick="window.loadSampleData()"
+        class="shrink-0 px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold transition-colors"
+      >
+        載入完整範例資料
+      </button>
+    </div>
+
+    <!-- ====================================================== -->
+    <!-- 模組 01：7 節點靈感矩陣                                -->
+    <!-- ====================================================== -->
+    <section id="module-matrix" class="module-view space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 bg-white border border-slate-200 rounded-xl px-4 py-3">
+        <div>
+          <span class="font-mono-tabular text-[11px] uppercase tracking-wider text-slate-500">
+            MODULE 01 · RESEARCH &amp; IDEATION MATRIX
+          </span>
+          <h2 class="text-base font-bold text-slate-900">7 位專題成員靈感收集牆</h2>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="text-xs text-slate-500">點擊姓名或職能可直接修改；每則洞察可轉為行程或待辦。</span>
+        </div>
+      </div>
+
+      <div id="memberGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+        <!-- 由 JS 渲染 M-01 ~ M-07 -->
       </div>
     </section>
 
-    <!-- ========================================== -->
-    <!-- 檢視 2：整合發想中心 (Integration & AI Hub) -->
-    <!-- ========================================== -->
-    <section id="hubView" class="hidden space-y-6">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        
-        <!-- 左欄 (7/12)：AI 整合發想引擎 + 歷史紀錄 -->
-        <div class="lg:col-span-7 space-y-6">
-          
-          <!-- AI 整合發想控制卡片 -->
-          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
-            <div class="bg-gradient-to-r from-indigo-600 via-violet-600 to-purple-600 px-5 py-4 text-white">
-              <div class="flex items-center justify-between gap-2">
-                <div>
-                  <h2 class="text-lg font-bold flex items-center gap-2">
-                    <span>✨</span>
-                    <span>AI 專題整合發想引擎</span>
-                  </h2>
-                  <p class="text-xs text-indigo-100 mt-0.5">自動彙整 7 位組員對話框中的所有靈感，激盪出可執行的專題藍圖</p>
+    <!-- ====================================================== -->
+    <!-- 模組 02：AI 戰略整合中心                               -->
+    <!-- ====================================================== -->
+    <section id="module-hub" class="module-view hidden space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 bg-white border border-slate-200 rounded-xl px-4 py-3">
+        <div>
+          <span class="font-mono-tabular text-[11px] uppercase tracking-wider text-slate-500">
+            MODULE 02 · STRATEGIC SYNTHESIS &amp; ALIGNMENT
+          </span>
+          <h2 class="text-base font-bold text-slate-900">AI 戰略整合中心與團隊共識備忘</h2>
+        </div>
+        <span id="hubIdeaCountBadge" class="font-mono-tabular text-xs font-medium px-2.5 py-1 rounded bg-slate-100 text-slate-700 border border-slate-200">
+          0 NOTES READY
+        </span>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <!-- 左欄：整合分析引擎 + 歷史紀錄 -->
+        <div class="lg:col-span-7 space-y-5">
+          <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+            <div class="bg-[#0B1120] text-white px-5 py-4 border-b border-slate-800 flex items-center justify-between gap-3">
+              <div>
+                <div class="font-mono-tabular text-[11px] uppercase tracking-wider text-sky-400">
+                  SYNTHESIS ENGINE
                 </div>
-                <span id="hubIdeaCountBadge" class="px-2.5 py-1 rounded-full bg-white/20 backdrop-blur-xs text-xs font-semibold shrink-0">
-                  0 則靈感待整合
-                </span>
+                <h3 class="text-base font-bold mt-0.5">跨節點靈感整合與結構化輸出</h3>
               </div>
+              <span class="font-mono-tabular text-[11px] px-2.5 py-1 rounded bg-slate-900 text-slate-300 border border-slate-700">
+                3 MODES
+              </span>
             </div>
 
             <div class="p-5 space-y-4">
-              <!-- 發想模式選擇 -->
               <div>
-                <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">1. 選擇整合發想模式</label>
+                <label class="block font-mono-tabular text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-2">
+                  01 / 選擇分析框架
+                </label>
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5" id="aiModeSelector">
                   <button
                     type="button"
                     data-mode="proposals"
-                    onclick="selectAiMode('proposals')"
-                    class="ai-mode-btn text-left p-3 rounded-xl border-2 border-indigo-500 bg-indigo-50/70 transition-all"
+                    onclick="window.selectAiMode('proposals')"
+                    class="ai-mode-btn text-left p-3 rounded-lg border border-slate-900 bg-slate-900 text-white transition-all"
                   >
-                    <div class="font-bold text-sm text-indigo-900">✨ 綜合專題提案</div>
-                    <div class="text-xs text-indigo-700/80 mt-1">結合 7 人想法，產出 3 個具體可行的專題企劃</div>
+                    <div class="font-mono-tabular text-[10px] uppercase tracking-wider text-sky-300">MODE 01</div>
+                    <div class="font-bold text-sm mt-0.5">綜合專案提案</div>
+                    <div class="text-xs text-slate-300 mt-1">收斂 7 節點洞察，提出 3 個具商業與技術價值的專案方向</div>
                   </button>
+
                   <button
                     type="button"
                     data-mode="connections"
-                    onclick="selectAiMode('connections')"
-                    class="ai-mode-btn text-left p-3 rounded-xl border-2 border-slate-200 bg-white hover:border-slate-300 transition-all"
+                    onclick="window.selectAiMode('connections')"
+                    class="ai-mode-btn text-left p-3 rounded-lg border border-slate-200 bg-white text-slate-900 hover:border-slate-400 transition-all"
                   >
-                    <div class="font-bold text-sm text-slate-800">🔗 共通點與創意碰撞</div>
-                    <div class="text-xs text-slate-500 mt-1">找出組員間的共同主題、驚喜跨界組合與獨特亮點</div>
+                    <div class="font-mono-tabular text-[10px] uppercase tracking-wider text-slate-500">MODE 02</div>
+                    <div class="font-bold text-sm mt-0.5">交叉洞察與關聯</div>
+                    <div class="text-xs text-slate-500 mt-1">辨識共通議題、跨領域組合點與高潛力差異化觀點</div>
                   </button>
+
                   <button
                     type="button"
                     data-mode="feasibility"
-                    onclick="selectAiMode('feasibility')"
-                    class="ai-mode-btn text-left p-3 rounded-xl border-2 border-slate-200 bg-white hover:border-slate-300 transition-all"
+                    onclick="window.selectAiMode('feasibility')"
+                    class="ai-mode-btn text-left p-3 rounded-lg border border-slate-200 bg-white text-slate-900 hover:border-slate-400 transition-all"
                   >
-                    <div class="font-bold text-sm text-slate-800">🚀 可行性與分工藍圖</div>
-                    <div class="text-xs text-slate-500 mt-1">評估技術難度、潛在挑戰，並建議 7 人分工方式</div>
+                    <div class="font-mono-tabular text-[10px] uppercase tracking-wider text-slate-500">MODE 03</div>
+                    <div class="font-bold text-sm mt-0.5">可行性與團隊分工</div>
+                    <div class="text-xs text-slate-500 mt-1">評估執行風險與 MVP 階段，建議 7 人角色與任務分配</div>
                   </button>
                 </div>
               </div>
 
-              <!-- 補充自訂條件 -->
               <div>
-                <label for="aiCustomPrompt" class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">
-                  2. 補充整合要求（選填）
+                <label for="aiCustomPrompt" class="block font-mono-tabular text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
+                  02 / 補充戰略約束或目標（選填）
                 </label>
                 <input
                   id="aiCustomPrompt"
                   type="text"
-                  placeholder="例如：偏向硬體結合、鎖定大學生族群、開發時間只有兩個月、希望加入 AI 視覺辨識..."
-                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 transition-all"
+                  placeholder="例如：開發週期 8 週、優先驗證核心流程、需具備量化評估指標..."
+                  class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm text-slate-900 focus:outline-none focus:border-slate-900 transition-colors"
                 />
               </div>
 
-              <!-- 觸發按鈕 -->
-              <div class="flex items-center justify-between gap-3 pt-1">
+              <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pt-1">
                 <p class="text-xs text-slate-500">
-                  生成的整合結果會自動儲存至下方「歷史整合紀錄」，所有組員都能即時看到。
+                  支援雲端模型分析，若處於離線環境則自動啟用本地結構化彙整引擎。
                 </p>
                 <button
                   id="generateAiBtn"
-                  onclick="runAiSynthesis()"
-                  class="shrink-0 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-semibold text-sm shadow-sm transition-all flex items-center gap-2"
+                  type="button"
+                  onclick="window.runAiSynthesis()"
+                  class="shrink-0 px-4 py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 disabled:bg-slate-300 text-white font-semibold text-xs sm:text-sm transition-colors flex items-center justify-center gap-2"
                 >
                   <svg id="aiBtnSpinner" class="hidden animate-spin w-4 h-4 text-white" fill="none" viewBox="0 0 24 24">
                     <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                     <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                   </svg>
-                  <span id="aiBtnText">開始 AI 整合發想</span>
+                  <span id="aiBtnText">執行整合分析</span>
                 </button>
               </div>
             </div>
           </div>
 
-          <!-- 歷史整合紀錄 (Synthesis History) -->
           <div class="space-y-3">
             <div class="flex items-center justify-between">
-              <h3 class="text-base font-bold text-slate-800 flex items-center gap-2">
-                <span>📚</span>
-                <span>歷史整合紀錄</span>
-                <span id="historyCountBadge" class="text-xs font-medium px-2 py-0.5 rounded-full bg-slate-200 text-slate-700">0</span>
+              <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+                <span>整合分析歷史紀錄</span>
+                <span id="historyCountBadge" class="font-mono-tabular text-xs font-medium px-2 py-0.5 rounded bg-slate-200 text-slate-700">
+                  0
+                </span>
               </h3>
             </div>
             <div id="synthesisHistoryList" class="space-y-4">
-              <!-- 由 JS 渲染 -->
+              <!-- 動態渲染 -->
             </div>
           </div>
         </div>
 
-        <!-- 右欄 (5/12)：團隊共識筆記 + 全部靈感總覽篩選 -->
-        <div class="lg:col-span-5 space-y-6">
-          
-          <!-- 團隊共識筆記 (Team Consensus Board) -->
-          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5">
+        <!-- 右欄：團隊共識備忘錄 + 全員靈感總覽篩選 -->
+        <div class="lg:col-span-5 space-y-5">
+          <div class="bg-white rounded-xl border border-slate-200 p-5">
             <div class="flex items-center justify-between mb-2">
-              <h3 class="text-base font-bold text-slate-800 flex items-center gap-2">
-                <span>📌</span>
-                <span>團隊共識筆記</span>
-              </h3>
-              <span id="consensusSaveStatus" class="text-xs text-slate-400">已同步</span>
+              <h3 class="text-sm font-bold text-slate-900">團隊共識備忘錄 (Consensus Memo)</h3>
+              <span id="consensusSaveStatus" class="font-mono-tabular text-[11px] text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded">
+                SAVED
+              </span>
             </div>
             <p class="text-xs text-slate-500 mb-3">
-              討論後可在此記錄最終決定的專題題目、核心功能與下一步行動（即時同步給所有組員）。
+              記錄最終定案題目、核心價值主張、驗收標準與關鍵決策。
             </p>
             <textarea
               id="consensusTextarea"
               rows="6"
-              placeholder="例如：&#10;【最終定案題目】：...&#10;【核心目標】：...&#10;【下次開會前待辦】：..."
-              class="w-full p-3.5 rounded-xl bg-amber-50/50 border border-amber-200/80 text-sm text-slate-800 leading-relaxed focus:outline-none focus:ring-2 focus:ring-amber-400/40 focus:border-amber-400 resize-y custom-scrollbar"
+              placeholder="【定案題目】：&#10;【核心價值】：&#10;【交付標準】：&#10;【決策摘要】：..."
+              class="w-full p-3.5 rounded-lg bg-slate-50 border border-slate-200 text-sm text-slate-800 leading-relaxed focus:outline-none focus:bg-white focus:border-slate-900 resize-y custom-scrollbar"
             ></textarea>
           </div>
 
-          <!-- 7 位組員靈感總覽與篩選 -->
-          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5">
+          <div class="bg-white rounded-xl border border-slate-200 p-5">
             <div class="flex items-center justify-between mb-3">
-              <h3 class="text-base font-bold text-slate-800 flex items-center gap-2">
-                <span>🗂️</span>
-                <span>全員靈感總覽</span>
-              </h3>
-              <span id="filteredIdeasCount" class="text-xs text-slate-500">顯示 0 則</span>
+              <h3 class="text-sm font-bold text-slate-900">全員靈感檢索與轉化</h3>
+              <span id="filteredIdeasCount" class="font-mono-tabular text-xs text-slate-500">0 ITEMS</span>
             </div>
 
-            <!-- 搜尋與篩選列 -->
             <div class="space-y-2.5 mb-4">
-              <div class="relative">
-                <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                </svg>
-                <input
-                  id="hubSearchInput"
-                  type="text"
-                  oninput="renderHubOverview()"
-                  placeholder="搜尋靈感關鍵字..."
-                  class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-400"
-                />
-              </div>
+              <input
+                id="hubSearchInput"
+                type="text"
+                oninput="window.renderHubOverview()"
+                placeholder="搜尋關鍵字、成員姓名或洞察內容..."
+                class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:border-slate-900"
+              />
               <div class="grid grid-cols-2 gap-2">
-                <select id="hubMemberFilter" onchange="renderHubOverview()" class="px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm bg-white focus:outline-none focus:border-indigo-400">
-                  <option value="all">全部組員 (1~7)</option>
+                <select
+                  id="hubMemberFilter"
+                  onchange="window.renderHubOverview()"
+                  class="px-3 py-2 rounded-lg border border-slate-300 text-xs bg-white focus:outline-none focus:border-slate-900"
+                >
+                  <option value="all">全部成員 (M-01 ~ M-07)</option>
                 </select>
-                <select id="hubTagFilter" onchange="renderHubOverview()" class="px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm bg-white focus:outline-none focus:border-indigo-400">
-                  <option value="all">全部分類標籤</option>
-                  <option value="💡 核心靈感">💡 核心靈感</option>
-                  <option value="🎯 解決痛點">🎯 解決痛點</option>
-                  <option value="⚙️ 技術工具">⚙️ 技術工具</option>
-                  <option value="🎨 呈現方式">🎨 呈現方式</option>
-                  <option value="📝 其他">📝 其他</option>
+                <select
+                  id="hubTagFilter"
+                  onchange="window.renderHubOverview()"
+                  class="px-3 py-2 rounded-lg border border-slate-300 text-xs bg-white focus:outline-none focus:border-slate-900"
+                >
+                  <option value="all">全部分類維度</option>
+                  <option value="核心論點">核心論點</option>
+                  <option value="痛點洞察">痛點洞察</option>
+                  <option value="技術架構">技術架構</option>
+                  <option value="產品呈現">產品呈現</option>
+                  <option value="補充備忘">補充備忘</option>
                 </select>
               </div>
             </div>
 
-            <!-- 靈感列表 -->
-            <div id="hubIdeasList" class="space-y-2.5 max-h-[500px] overflow-y-auto custom-scrollbar pr-1">
-              <!-- 由 JS 渲染 -->
+            <div id="hubIdeasList" class="space-y-2.5 max-h-[480px] overflow-y-auto custom-scrollbar pr-1">
+              <!-- 動態渲染 -->
             </div>
           </div>
-
         </div>
       </div>
     </section>
 
-  </main>
+    <!-- ====================================================== -->
+    <!-- 模組 03：里程碑行事曆 (TimeTree 風格：釘選、插入、提醒) -->
+    <!-- ====================================================== -->
+    <section id="module-calendar" class="module-view hidden space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-white border border-slate-200 rounded-xl px-4 py-3">
+        <div>
+          <span class="font-mono-tabular text-[11px] uppercase tracking-wider text-slate-500">
+            MODULE 03 · SHARED MILESTONE CALENDAR
+          </span>
+          <h2 class="text-base font-bold text-slate-900">專題里程碑行事曆（釘選・插入・提醒）</h2>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <button
+            type="button"
+            onclick="window.openEventModal()"
+            class="px-3.5 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition-colors"
+          >
+            + 插入新行程
+          </button>
+        </div>
+      </div>
 
-  <!-- 放大檢視 / 專注輸入 Modal (針對單一組員對話框) -->
-  <div id="focusModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-3 sm:p-6">
-    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl h-[85vh] flex flex-col overflow-hidden border border-slate-200">
-      <!-- Modal Header -->
-      <div id="focusModalHeader" class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between">
-        <div class="flex items-center gap-2.5">
-          <span id="focusModalAvatar" class="w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold text-white shadow-xs">1</span>
-          <div>
-            <h3 id="focusModalName" class="font-bold text-slate-900 text-base">組員 1</h3>
-            <p id="focusModalCount" class="text-xs text-slate-500">0 則靈感</p>
+      <!-- 已釘選重點行程列（TimeTree 置頂重要日程概念） -->
+      <div class="bg-white rounded-xl border border-slate-200 p-4">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <div class="flex items-center gap-2">
+            <span class="font-mono-tabular text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-200">
+              PINNED
+            </span>
+            <h3 class="text-sm font-bold text-slate-900">已釘選重點行程</h3>
+          </div>
+          <span id="pinnedEventsCountLabel" class="font-mono-tabular text-xs text-slate-500">0 PINNED</span>
+        </div>
+        <div id="pinnedEventsBar" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2.5">
+          <!-- 動態渲染已釘選行程 -->
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <!-- 左側 7 欄：月曆網格 -->
+        <div class="lg:col-span-7 bg-white rounded-xl border border-slate-200 p-4 sm:p-5">
+          <div class="flex items-center justify-between gap-2 mb-4">
+            <div class="flex items-center gap-2">
+              <button
+                type="button"
+                onclick="window.changeCalendarMonth(-1)"
+                class="w-8 h-8 rounded-lg border border-slate-300 hover:bg-slate-100 text-slate-700 flex items-center justify-center text-xs font-mono-tabular"
+                title="上個月"
+              >
+                &lt;
+              </button>
+              <button
+                type="button"
+                onclick="window.changeCalendarMonth(1)"
+                class="w-8 h-8 rounded-lg border border-slate-300 hover:bg-slate-100 text-slate-700 flex items-center justify-center text-xs font-mono-tabular"
+                title="下個月"
+              >
+                &gt;
+              </button>
+              <h3 id="calendarMonthLabel" class="font-mono-tabular text-base font-bold text-slate-900 ml-1">
+                2026年 12月
+              </h3>
+            </div>
+            <button
+              type="button"
+              onclick="window.jumpCalendarToday()"
+              class="px-2.5 py-1 rounded-lg border border-slate-300 hover:bg-slate-100 text-xs font-medium text-slate-700"
+            >
+              回到今日
+            </button>
+          </div>
+
+          <div class="grid grid-cols-7 gap-1 text-center font-mono-tabular text-[11px] font-semibold text-slate-500 pb-2 border-b border-slate-200">
+            <div>SUN</div>
+            <div>MON</div>
+            <div>TUE</div>
+            <div>WED</div>
+            <div>THU</div>
+            <div>FRI</div>
+            <div>SAT</div>
+          </div>
+
+          <div id="calendarGrid" class="grid grid-cols-7 gap-1.5 pt-2">
+            <!-- 動態渲染日曆格子 -->
           </div>
         </div>
-        <button onclick="closeFocusModal()" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors">
+
+        <!-- 右側 5 欄：選定日期行程 & 提醒排程列表 -->
+        <div class="lg:col-span-5 space-y-5">
+          <div class="bg-white rounded-xl border border-slate-200 p-5">
+            <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-100">
+              <div>
+                <div class="font-mono-tabular text-[11px] uppercase tracking-wider text-slate-500">
+                  SELECTED DATE SCHEDULE
+                </div>
+                <h3 id="selectedDateHeading" class="text-sm font-bold text-slate-900 mt-0.5">
+                  2026-12-09 行程明細
+                </h3>
+              </div>
+              <button
+                type="button"
+                onclick="window.openEventModal(state.selectedCalendarDate)"
+                class="px-3 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-100 text-xs font-semibold text-slate-800"
+              >
+                + 在此日插入
+              </button>
+            </div>
+
+            <div id="selectedDateEventsList" class="mt-3 space-y-2.5 max-h-[360px] overflow-y-auto custom-scrollbar pr-1">
+              <!-- 動態渲染 -->
+            </div>
+          </div>
+
+          <div class="bg-white rounded-xl border border-slate-200 p-5">
+            <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-100">
+              <div>
+                <div class="font-mono-tabular text-[11px] uppercase tracking-wider text-amber-700">
+                  REMINDER QUEUE
+                </div>
+                <h3 class="text-sm font-bold text-slate-900 mt-0.5">即將到來與提醒設定</h3>
+              </div>
+              <span id="upcomingRemindersCount" class="font-mono-tabular text-xs text-slate-500">0</span>
+            </div>
+            <div id="upcomingRemindersList" class="mt-3 space-y-2 max-h-[260px] overflow-y-auto custom-scrollbar pr-1">
+              <!-- 動態渲染 -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================== -->
+    <!-- 模組 04：時程規劃待辦清單 (預計完成時間 + 時程分組)      -->
+    <!-- ====================================================== -->
+    <section id="module-todos" class="module-view hidden space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-white border border-slate-200 rounded-xl px-4 py-3">
+        <div>
+          <span class="font-mono-tabular text-[11px] uppercase tracking-wider text-slate-500">
+            MODULE 04 · TARGET COMPLETION TO-DO PLANNER
+          </span>
+          <h2 class="text-base font-bold text-slate-900">時程規劃待辦清單（預計完成日期與時間）</h2>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <select
+            id="todoOwnerFilter"
+            onchange="window.renderTodosView()"
+            class="px-3 py-2 rounded-lg border border-slate-300 text-xs bg-white focus:outline-none focus:border-slate-900"
+          >
+            <option value="all">全部負責人</option>
+            <option value="TEAM">全組共同 (TEAM)</option>
+          </select>
+          <select
+            id="todoStatusFilter"
+            onchange="window.renderTodosView()"
+            class="px-3 py-2 rounded-lg border border-slate-300 text-xs bg-white focus:outline-none focus:border-slate-900"
+          >
+            <option value="all">全部狀態</option>
+            <option value="pending">進行中 / 待完成</option>
+            <option value="completed">已完成</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <!-- 左側 4 欄：新增時程規劃待辦表單 -->
+        <div class="lg:col-span-4 bg-white rounded-xl border border-slate-200 p-5">
+          <div class="font-mono-tabular text-[11px] uppercase tracking-wider text-slate-500">
+            NEW SCHEDULED TASK
+          </div>
+          <h3 class="text-sm font-bold text-slate-900 mt-0.5 mb-4">新增待辦並設定預計完成時間</h3>
+
+          <form id="todoCreateForm" onsubmit="window.handleCreateTodo(event)" class="space-y-3.5">
+            <div>
+              <label for="todoTitleInput" class="block text-xs font-semibold text-slate-700 mb-1">
+                待辦事項內容 *
+              </label>
+              <input
+                id="todoTitleInput"
+                type="text"
+                required
+                placeholder="例如：完成系統架構圖與 API 介面規格"
+                class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:border-slate-900"
+              />
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label for="todoDueDateInput" class="block text-xs font-semibold text-slate-700 mb-1">
+                  預計完成日期 *
+                </label>
+                <input
+                  id="todoDueDateInput"
+                  type="date"
+                  required
+                  class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs font-mono-tabular focus:outline-none focus:border-slate-900"
+                />
+              </div>
+              <div>
+                <label for="todoDueTimeInput" class="block text-xs font-semibold text-slate-700 mb-1">
+                  預計完成時間
+                </label>
+                <input
+                  id="todoDueTimeInput"
+                  type="time"
+                  value="18:00"
+                  class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs font-mono-tabular focus:outline-none focus:border-slate-900"
+                />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label for="todoOwnerSelect" class="block text-xs font-semibold text-slate-700 mb-1">
+                  負責成員
+                </label>
+                <select
+                  id="todoOwnerSelect"
+                  class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs bg-white focus:outline-none focus:border-slate-900"
+                >
+                  <option value="TEAM">全組共同 (TEAM)</option>
+                </select>
+              </div>
+              <div>
+                <label for="todoPrioritySelect" class="block text-xs font-semibold text-slate-700 mb-1">
+                  優先級別
+                </label>
+                <select
+                  id="todoPrioritySelect"
+                  class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs bg-white focus:outline-none focus:border-slate-900"
+                >
+                  <option value="high">高優先 (P1)</option>
+                  <option value="medium" selected>中優先 (P2)</option>
+                  <option value="low">一般 (P3)</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label for="todoEstimateInput" class="block text-xs font-semibold text-slate-700 mb-1">
+                預估工時 / 階段備註
+              </label>
+              <input
+                id="todoEstimateInput"
+                type="text"
+                placeholder="例如：約 4 小時・需先與後端確認欄位"
+                class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:border-slate-900"
+              />
+            </div>
+
+            <button
+              type="submit"
+              class="w-full py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold transition-colors"
+            >
+              加入時程待辦清單
+            </button>
+          </form>
+        </div>
+
+        <!-- 右側 8 欄：預計完成時間軸與分組清單 -->
+        <div class="lg:col-span-8 space-y-4">
+          <!-- 預計完成進度概況條 -->
+          <div class="bg-white rounded-xl border border-slate-200 p-4">
+            <div class="flex items-center justify-between gap-2 text-xs mb-2">
+              <span class="font-semibold text-slate-800">整體待辦完成進度</span>
+              <span id="todoProgressSummary" class="font-mono-tabular text-slate-600">0 / 0 (0%)</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden border border-slate-200/70">
+              <div id="todoProgressBar" class="h-full bg-slate-900 transition-all duration-300" style="width: 0%;"></div>
+            </div>
+          </div>
+
+          <!-- 依預計完成時程分組渲染 -->
+          <div id="todoTimelineGroups" class="space-y-4">
+            <!-- 動態渲染：已逾期、今日預計完成、本週預計完成、後續排程、已完成 -->
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 新增 / 編輯行程 Modal（支援釘選、日期時間、提醒設定） -->
+  <div id="eventModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 p-4">
+    <div class="bg-white rounded-xl border border-slate-200 max-w-lg w-full overflow-hidden">
+      <div class="px-5 py-3.5 bg-[#0B1120] text-white flex items-center justify-between">
+        <div>
+          <div class="font-mono-tabular text-[10px] uppercase tracking-wider text-sky-400">CALENDAR EVENT</div>
+          <h3 id="eventModalTitle" class="text-sm font-bold mt-0.5">插入里程碑 / 團隊行程</h3>
+        </div>
+        <button
+          type="button"
+          onclick="window.closeEventModal()"
+          class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="eventForm" onsubmit="window.handleSaveEvent(event)" class="p-5 space-y-3.5">
+        <input type="hidden" id="eventEditId" />
+
+        <div>
+          <label for="eventTitleInput" class="block text-xs font-semibold text-slate-700 mb-1">
+            行程 / 里程碑名稱 *
+          </label>
+          <input
+            id="eventTitleInput"
+            type="text"
+            required
+            placeholder="例如：專題期中進度審查、系統原型演示"
+            class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:border-slate-900"
+          />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="eventDateInput" class="block text-xs font-semibold text-slate-700 mb-1">
+              日期 *
+            </label>
+            <input
+              id="eventDateInput"
+              type="date"
+              required
+              class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs font-mono-tabular focus:outline-none focus:border-slate-900"
+            />
+          </div>
+          <div>
+            <label for="eventTimeInput" class="block text-xs font-semibold text-slate-700 mb-1">
+              時間 *
+            </label>
+            <input
+              id="eventTimeInput"
+              type="time"
+              required
+              value="14:00"
+              class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs font-mono-tabular focus:outline-none focus:border-slate-900"
+            />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="eventOwnerSelect" class="block text-xs font-semibold text-slate-700 mb-1">
+              負責 / 召集節點
+            </label>
+            <select
+              id="eventOwnerSelect"
+              class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs bg-white focus:outline-none focus:border-slate-900"
+            >
+              <option value="TEAM">全組共同 (TEAM)</option>
+            </select>
+          </div>
+          <div>
+            <label for="eventReminderSelect" class="block text-xs font-semibold text-slate-700 mb-1">
+              提前提醒時間
+            </label>
+            <select
+              id="eventReminderSelect"
+              class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs bg-white focus:outline-none focus:border-slate-900"
+            >
+              <option value="0">行程準時提醒</option>
+              <option value="15">提前 15 分鐘</option>
+              <option value="60" selected>提前 1 小時</option>
+              <option value="1440">提前 1 天 (24h)</option>
+              <option value="4320">提前 3 天 (72h)</option>
+              <option value="-1">不提醒</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between p-3 rounded-lg bg-slate-50 border border-slate-200">
+          <div>
+            <div class="text-xs font-semibold text-slate-800">釘選為重點里程碑</div>
+            <div class="text-[11px] text-slate-500">釘選後將置頂顯示於行事曆重點列與側邊總覽</div>
+          </div>
+          <input
+            id="eventPinnedInput"
+            type="checkbox"
+            class="w-4 h-4 accent-slate-900 cursor-pointer"
+          />
+        </div>
+
+        <div>
+          <label for="eventNotesInput" class="block text-xs font-semibold text-slate-700 mb-1">
+            會議連結 / 準備事項備忘
+          </label>
+          <textarea
+            id="eventNotesInput"
+            rows="2"
+            placeholder="輸入會議室、簡報重點或檢核項目..."
+            class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:border-slate-900 resize-none"
+          ></textarea>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+          <button
+            type="button"
+            onclick="window.closeEventModal()"
+            class="px-4 py-2 rounded-lg text-xs font-medium text-slate-600 hover:bg-slate-100"
+          >
+            取消
+          </button>
+          <button
+            type="submit"
+            class="px-4 py-2 rounded-lg text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-white"
+          >
+            儲存行程
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 提醒中心 Modal -->
+  <div id="reminderModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 p-4">
+    <div class="bg-white rounded-xl border border-slate-200 max-w-lg w-full overflow-hidden">
+      <div class="px-5 py-3.5 bg-[#0B1120] text-white flex items-center justify-between">
+        <div>
+          <div class="font-mono-tabular text-[10px] uppercase tracking-wider text-amber-300">REMINDER CENTER</div>
+          <h3 class="text-sm font-bold mt-0.5">提醒通知與到期檢視</h3>
+        </div>
+        <button
+          type="button"
+          onclick="window.closeReminderModal()"
+          class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div id="reminderModalBody" class="p-5 max-h-[65vh] overflow-y-auto space-y-3 custom-scrollbar">
+        <!-- 動態渲染 -->
+      </div>
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between">
+        <button
+          type="button"
+          onclick="window.requestBrowserNotificationPermission()"
+          class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-xs font-medium text-slate-700"
+        >
+          啟用瀏覽器桌面通知
+        </button>
+        <button
+          type="button"
+          onclick="window.closeReminderModal()"
+          class="px-4 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold"
+        >
+          關閉
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 單一成員放大專注 Modal -->
+  <div id="focusModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 p-3 sm:p-6">
+    <div class="bg-white rounded-xl border border-slate-200 w-full max-w-2xl h-[84vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-3.5 bg-[#0B1120] text-white flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-3">
+          <span id="focusModalCode" class="font-mono-tabular text-xs font-semibold px-2.5 py-1 rounded bg-slate-800 text-sky-300 border border-slate-700">
+            M-01
+          </span>
+          <div>
+            <h3 id="focusModalName" class="font-bold text-sm sm:text-base text-white">成員 01</h3>
+            <p id="focusModalCount" class="font-mono-tabular text-xs text-slate-400">0 NOTES</p>
+          </div>
+        </div>
+        <button
+          type="button"
+          onclick="window.closeFocusModal()"
+          class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800"
+        >
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
           </svg>
         </button>
       </div>
-      <!-- Modal Messages -->
-      <div id="focusModalMessages" class="flex-1 overflow-y-auto p-5 space-y-3 bg-slate-50/50 custom-scrollbar">
+
+      <div id="focusModalMessages" class="flex-1 overflow-y-auto p-5 space-y-2.5 bg-slate-50 custom-scrollbar">
         <!-- 動態渲染 -->
       </div>
-      <!-- Modal Input -->
-      <div class="p-4 bg-white border-t border-slate-100 space-y-2.5">
-        <div class="flex items-center gap-1.5 flex-wrap" id="focusModalTagBar">
-          <!-- 標籤按鈕 -->
+
+      <div class="p-4 bg-white border-t border-slate-200 space-y-2.5 shrink-0">
+        <div id="focusModalTagBar" class="flex items-center gap-1.5 flex-wrap">
+          <!-- 動態渲染 -->
         </div>
         <div class="flex items-end gap-2">
           <textarea
             id="focusModalInput"
             rows="2"
-            placeholder="輸入你的專題靈感... (Enter 送出，Shift+Enter 換行)"
-            class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400 resize-none"
+            placeholder="輸入結構化洞察... (Enter 送出，Shift+Enter 換行)"
+            class="flex-1 px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm focus:outline-none focus:border-slate-900 resize-none"
           ></textarea>
           <button
-            id="focusModalSendBtn"
-            onclick="sendIdeaFromModal()"
-            class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-medium text-sm shadow-xs transition-colors shrink-0 h-[42px]"
+            type="button"
+            onclick="window.sendIdeaFromModal()"
+            class="px-4 py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm transition-colors shrink-0 h-[42px]"
           >
             送出
           </button>
@@ -425,92 +1169,176 @@
     </div>
   </div>
 
-  <!-- 自訂確認視窗 Modal (取代 confirm()) -->
-  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
-    <div class="bg-white rounded-2xl shadow-xl max-w-sm w-full p-5 border border-slate-200">
+  <!-- 確認視窗 Modal -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 p-4">
+    <div class="bg-white rounded-xl border border-slate-200 max-w-sm w-full p-5">
       <h3 id="confirmModalTitle" class="text-base font-bold text-slate-900">確認操作</h3>
-      <p id="confirmModalMessage" class="text-sm text-slate-600 mt-2 leading-relaxed"></p>
+      <p id="confirmModalMessage" class="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed"></p>
       <div class="flex items-center justify-end gap-2 mt-5">
-        <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 transition-colors">取消</button>
-        <button id="confirmModalOkBtn" class="px-4 py-2 rounded-xl text-sm font-medium bg-indigo-600 hover:bg-indigo-700 text-white transition-colors">確定</button>
+        <button
+          type="button"
+          onclick="window.closeConfirmModal()"
+          class="px-4 py-2 rounded-lg text-xs font-medium text-slate-600 hover:bg-slate-100"
+        >
+          取消
+        </button>
+        <button
+          id="confirmModalOkBtn"
+          type="button"
+          class="px-4 py-2 rounded-lg text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-white"
+        >
+          確定
+        </button>
       </div>
     </div>
   </div>
 
-  <!-- Toast 提示訊息容器 -->
+  <!-- Toast 提示區 -->
   <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
-  <!-- 主應用程式邏輯 (ES Module + Firebase) -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, doc, setDoc, addDoc, deleteDoc, updateDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import {
+      getFirestore,
+      doc,
+      setDoc,
+      addDoc,
+      deleteDoc,
+      updateDoc,
+      onSnapshot,
+      collection,
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-    // ==========================================
-    // 1. 常數與預設設定 (7 位組員配色與標籤)
-    // ==========================================
-    const TAGS = [
-      '💡 核心靈感',
-      '🎯 解決痛點',
-      '⚙️ 技術工具',
-      '🎨 呈現方式',
-      '📝 其他'
+    const STORAGE_KEY = "exec_capstone_workspace_v1";
+    const DIMENSIONS = ["核心論點", "痛點洞察", "技術架構", "產品呈現", "補充備忘"];
+
+    const MEMBER_NODES = [
+      { id: 1, code: "M-01", defaultName: "成員 01 · 策略企劃", accentHex: "#1D4ED8", barClass: "bg-blue-700", chipClass: "bg-blue-50 text-blue-800 border-blue-200", borderSoft: "border-l-blue-700" },
+      { id: 2, code: "M-02", defaultName: "成員 02 · 前端架構", accentHex: "#0F766E", barClass: "bg-teal-700", chipClass: "bg-teal-50 text-teal-800 border-teal-200", borderSoft: "border-l-teal-700" },
+      { id: 3, code: "M-03", defaultName: "成員 03 · 介面系統", accentHex: "#4338CA", barClass: "bg-indigo-700", chipClass: "bg-indigo-50 text-indigo-800 border-indigo-200", borderSoft: "border-l-indigo-700" },
+      { id: 4, code: "M-04", defaultName: "成員 04 · 系統後端", accentHex: "#334155", barClass: "bg-slate-700", chipClass: "bg-slate-100 text-slate-800 border-slate-300", borderSoft: "border-l-slate-700" },
+      { id: 5, code: "M-05", defaultName: "成員 05 · 模型與數據", accentHex: "#6D28D9", barClass: "bg-violet-700", chipClass: "bg-violet-50 text-violet-800 border-violet-200", borderSoft: "border-l-violet-700" },
+      { id: 6, code: "M-06", defaultName: "成員 06 · 整合與驗證", accentHex: "#B45309", barClass: "bg-amber-700", chipClass: "bg-amber-50 text-amber-900 border-amber-200", borderSoft: "border-l-amber-700" },
+      { id: 7, code: "M-07", defaultName: "成員 07 · 商業與簡報", accentHex: "#9F1239", barClass: "bg-rose-800", chipClass: "bg-rose-50 text-rose-900 border-rose-200", borderSoft: "border-l-rose-800" },
     ];
 
-    const MEMBER_THEMES = [
-      { id: 1, defaultName: '組員 1', headerBg: 'bg-indigo-50/80', border: 'border-indigo-200/80', badgeBg: 'bg-indigo-600', bubbleBg: 'bg-indigo-50 border-indigo-100', btnBg: 'bg-indigo-600 hover:bg-indigo-700', ring: 'focus:ring-indigo-500/30 focus:border-indigo-400', textAccent: 'text-indigo-700' },
-      { id: 2, defaultName: '組員 2', headerBg: 'bg-emerald-50/80', border: 'border-emerald-200/80', badgeBg: 'bg-emerald-600', bubbleBg: 'bg-emerald-50 border-emerald-100', btnBg: 'bg-emerald-600 hover:bg-emerald-700', ring: 'focus:ring-emerald-500/30 focus:border-emerald-400', textAccent: 'text-emerald-700' },
-      { id: 3, defaultName: '組員 3', headerBg: 'bg-amber-50/80', border: 'border-amber-200/80', badgeBg: 'bg-amber-500', bubbleBg: 'bg-amber-50 border-amber-100', btnBg: 'bg-amber-500 hover:bg-amber-600', ring: 'focus:ring-amber-500/30 focus:border-amber-400', textAccent: 'text-amber-700' },
-      { id: 4, defaultName: '組員 4', headerBg: 'bg-rose-50/80', border: 'border-rose-200/80', badgeBg: 'bg-rose-600', bubbleBg: 'bg-rose-50 border-rose-100', btnBg: 'bg-rose-600 hover:bg-rose-700', ring: 'focus:ring-rose-500/30 focus:border-rose-400', textAccent: 'text-rose-700' },
-      { id: 5, defaultName: '組員 5', headerBg: 'bg-sky-50/80', border: 'border-sky-200/80', badgeBg: 'bg-sky-600', bubbleBg: 'bg-sky-50 border-sky-100', btnBg: 'bg-sky-600 hover:bg-sky-700', ring: 'focus:ring-sky-500/30 focus:border-sky-400', textAccent: 'text-sky-700' },
-      { id: 6, defaultName: '組員 6', headerBg: 'bg-violet-50/80', border: 'border-violet-200/80', badgeBg: 'bg-violet-600', bubbleBg: 'bg-violet-50 border-violet-100', btnBg: 'bg-violet-600 hover:bg-violet-700', ring: 'focus:ring-violet-500/30 focus:border-violet-400', textAccent: 'text-violet-700' },
-      { id: 7, defaultName: '組員 7', headerBg: 'bg-teal-50/80', border: 'border-teal-200/80', badgeBg: 'bg-teal-600', bubbleBg: 'bg-teal-50 border-teal-100', btnBg: 'bg-teal-600 hover:bg-teal-700', ring: 'focus:ring-teal-500/30 focus:border-teal-400', textAccent: 'text-teal-700' }
-    ];
-
-    // ==========================================
-    // 2. 應用程式狀態 (State)
-    // ==========================================
     let db = null;
     let auth = null;
     let currentUser = null;
     let isCloudEnabled = false;
-    const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+    const appId = typeof __app_id !== "undefined" ? __app_id : "default-app-id";
+
+    const todayObj = new Date();
+    const todayStr = formatDateKey(todayObj);
 
     const state = {
-      activeTab: 'wall', // 'wall' | 'hub'
-      projectTitle: '專題靈感發想空間',
-      consensusNotes: '',
+      activeModule: "matrix", // 'matrix' | 'hub' | 'calendar' | 'todos'
+      projectTitle: "企業級智慧營運專題戰略案",
+      consensusNotes: "",
       memberNames: {
-        1: '組員 1', 2: '組員 2', 3: '組員 3', 4: '組員 4',
-        5: '組員 5', 6: '組員 6', 7: '組員 7'
+        1: "成員 01 · 策略企劃",
+        2: "成員 02 · 前端架構",
+        3: "成員 03 · 介面系統",
+        4: "成員 04 · 系統後端",
+        5: "成員 05 · 模型與數據",
+        6: "成員 06 · 整合與驗證",
+        7: "成員 07 · 商業與簡報",
       },
       selectedTags: {
-        1: '💡 核心靈感', 2: '💡 核心靈感', 3: '💡 核心靈感', 4: '💡 核心靈感',
-        5: '💡 核心靈感', 6: '💡 核心靈感', 7: '💡 核心靈感'
+        1: "核心論點",
+        2: "技術架構",
+        3: "產品呈現",
+        4: "技術架構",
+        5: "核心論點",
+        6: "痛點洞察",
+        7: "補充備忘",
       },
-      ideas: [], // { id, memberId, text, tag, createdAt }
-      syntheses: [], // { id, mode, modeLabel, customPrompt, content, createdAt, pinned, ideaCount }
-      aiMode: 'proposals', // 'proposals' | 'connections' | 'feasibility'
+      ideas: [],
+      syntheses: [],
+      events: [],
+      todos: [],
+      acknowledgedReminders: {}, // key: `${eventId}_${triggerTs}` -> true
+      snoozedReminders: {}, // eventId -> snoozeUntilTs
+      currentBannerEventId: null,
+      calendarYear: todayObj.getFullYear(),
+      calendarMonth: todayObj.getMonth(), // 0-indexed
+      selectedCalendarDate: todayStr,
+      aiMode: "proposals",
       isGeneratingAi: false,
-      focusMemberId: null
+      focusMemberId: null,
     };
 
-    // ==========================================
-    // 3. 初始化 Firebase 與即時監聽
-    // ==========================================
+    function formatDateKey(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    function addDaysToDateKey(dateKey, offsetDays) {
+      const [y, m, d] = dateKey.split("-").map(Number);
+      const dt = new Date(y, (m || 1) - 1, (d || 1) + offsetDays);
+      return formatDateKey(dt);
+    }
+
+    function persistLocalState() {
+      try {
+        const snapshot = {
+          projectTitle: state.projectTitle,
+          consensusNotes: state.consensusNotes,
+          memberNames: state.memberNames,
+          ideas: state.ideas,
+          syntheses: state.syntheses,
+          events: state.events,
+          todos: state.todos,
+          acknowledgedReminders: state.acknowledgedReminders,
+          snoozedReminders: state.snoozedReminders,
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(snapshot));
+      } catch (err) {
+        console.error("本機儲存失敗:", err);
+      }
+    }
+
+    function loadLocalState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed.projectTitle) state.projectTitle = parsed.projectTitle;
+        if (typeof parsed.consensusNotes === "string") state.consensusNotes = parsed.consensusNotes;
+        if (parsed.memberNames) state.memberNames = { ...state.memberNames, ...parsed.memberNames };
+        if (Array.isArray(parsed.ideas)) state.ideas = parsed.ideas;
+        if (Array.isArray(parsed.syntheses)) state.syntheses = parsed.syntheses;
+        if (Array.isArray(parsed.events)) state.events = parsed.events;
+        if (Array.isArray(parsed.todos)) state.todos = parsed.todos;
+        if (parsed.acknowledgedReminders) state.acknowledgedReminders = parsed.acknowledgedReminders;
+        if (parsed.snoozedReminders) state.snoozedReminders = parsed.snoozedReminders;
+      } catch (err) {
+        console.error("讀取本機資料失敗:", err);
+      }
+    }
+
     async function initApp() {
+      loadLocalState();
+      document.getElementById("projectTitleInput").value = state.projectTitle;
+      document.getElementById("consensusTextarea").value = state.consensusNotes;
+      document.getElementById("todoDueDateInput").value = todayStr;
+
       renderMemberGridSkeleton();
+      populateOwnerSelects();
       bindStaticEvents();
+      renderAll();
 
       try {
-        if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+        if (typeof __firebase_config !== "undefined" && __firebase_config) {
           const firebaseConfig = JSON.parse(__firebase_config);
           const app = initializeApp(firebaseConfig);
           db = getFirestore(app);
           auth = getAuth(app);
 
-          // 嚴格遵守規則：先驗證身分，再進行 Firestore 查詢
-          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
             const cred = await signInWithCustomToken(auth, __initial_auth_token);
             currentUser = cred.user;
           } else {
@@ -519,247 +1347,371 @@
           }
 
           isCloudEnabled = true;
-          updateSyncBadge('connected');
+          updateSyncBadge("connected");
           subscribeToFirestore();
         } else {
-          // 若環境未提供 Firebase 設定，降級為本機單機模式避免當機
           isCloudEnabled = false;
-          updateSyncBadge('local');
-          renderAll();
+          updateSyncBadge("local");
         }
       } catch (err) {
-        console.error('Firebase 初始化失敗:', err);
+        console.error("Firebase 初始化失敗，維持本機儲存:", err);
         isCloudEnabled = false;
-        updateSyncBadge('error');
-        showToast('雲端連線失敗，已切換為本機暫存模式', 'error');
-        renderAll();
+        updateSyncBadge("local");
       }
+
+      evaluateReminders();
+      setInterval(evaluateReminders, 30000);
     }
 
     function subscribeToFirestore() {
       if (!currentUser || !db) return;
 
-      // 1. 監聽工作區設定 (標題、組員姓名、共識筆記)
-      const workspaceRef = doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'workspace');
+      const workspaceRef = doc(db, "artifacts", appId, "public", "data", "settings", "workspace");
       onSnapshot(workspaceRef, (snap) => {
-        if (snap.exists()) {
-          const data = snap.data();
-          if (data.projectTitle !== undefined && document.activeElement?.id !== 'projectTitleInput') {
-            state.projectTitle = data.projectTitle;
-            document.getElementById('projectTitleInput').value = data.projectTitle;
-          }
-          if (data.consensusNotes !== undefined && document.activeElement?.id !== 'consensusTextarea') {
-            state.consensusNotes = data.consensusNotes;
-            document.getElementById('consensusTextarea').value = data.consensusNotes;
-          }
-          if (data.memberNames) {
-            state.memberNames = { ...state.memberNames, ...data.memberNames };
-            updateMemberNamesInUI();
-          }
+        if (!snap.exists()) return;
+        const data = snap.data();
+        if (data.projectTitle !== undefined && document.activeElement?.id !== "projectTitleInput") {
+          state.projectTitle = data.projectTitle;
+          document.getElementById("projectTitleInput").value = data.projectTitle;
         }
-      }, (err) => {
-        console.error('監聽工作區設定失敗:', err);
+        if (data.consensusNotes !== undefined && document.activeElement?.id !== "consensusTextarea") {
+          state.consensusNotes = data.consensusNotes;
+          document.getElementById("consensusTextarea").value = data.consensusNotes;
+        }
+        if (data.memberNames) {
+          state.memberNames = { ...state.memberNames, ...data.memberNames };
+          updateMemberNamesInUI();
+        }
+        persistLocalState();
+        renderHeaderAndDrawerStats();
       });
 
-      // 2. 監聽所有靈感 (嚴格遵守無 orderBy 規則，於 JS 記憶體排序)
-      const ideasCol = collection(db, 'artifacts', appId, 'public', 'data', 'ideas');
-      onSnapshot(ideasCol, (snapshot) => {
+      onSnapshot(collection(db, "artifacts", appId, "public", "data", "ideas"), (snapshot) => {
         const list = [];
-        snapshot.forEach((docSnap) => {
-          list.push({ id: docSnap.id, ...docSnap.data() });
-        });
-        // 依建立時間由舊到新排序 (聊天室由上到下)
+        snapshot.forEach((d) => list.push({ id: d.id, ...d.data() }));
         list.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
         state.ideas = list;
+        persistLocalState();
         renderAll();
-      }, (err) => {
-        console.error('監聽靈感列表失敗:', err);
-        showToast('同步靈感時發生錯誤', 'error');
       });
 
-      // 3. 監聽 AI 歷史整合紀錄
-      const synthCol = collection(db, 'artifacts', appId, 'public', 'data', 'syntheses');
-      onSnapshot(synthCol, (snapshot) => {
+      onSnapshot(collection(db, "artifacts", appId, "public", "data", "syntheses"), (snapshot) => {
         const list = [];
-        snapshot.forEach((docSnap) => {
-          list.push({ id: docSnap.id, ...docSnap.data() });
-        });
-        // 置頂優先，其次依時間由新到舊
-        list.sort((a, b) => {
-          if (!!b.pinned !== !!a.pinned) return b.pinned ? 1 : -1;
-          return (b.createdAt || 0) - (a.createdAt || 0);
-        });
+        snapshot.forEach((d) => list.push({ id: d.id, ...d.data() }));
+        list.sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || (b.createdAt || 0) - (a.createdAt || 0));
         state.syntheses = list;
+        persistLocalState();
         renderSynthesisHistory();
-      }, (err) => {
-        console.error('監聽整合紀錄失敗:', err);
+      });
+
+      onSnapshot(collection(db, "artifacts", appId, "public", "data", "events"), (snapshot) => {
+        const list = [];
+        snapshot.forEach((d) => list.push({ id: d.id, ...d.data() }));
+        state.events = list;
+        persistLocalState();
+        renderCalendarModule();
+        renderDrawerPinnedEvents();
+        evaluateReminders();
+      });
+
+      onSnapshot(collection(db, "artifacts", appId, "public", "data", "todos"), (snapshot) => {
+        const list = [];
+        snapshot.forEach((d) => list.push({ id: d.id, ...d.data() }));
+        state.todos = list;
+        persistLocalState();
+        renderTodosView();
+        renderHeaderAndDrawerStats();
       });
     }
 
-    // 寫入工作區設定 (使用 debounce 避免頻繁寫入)
-    let workspaceSaveTimer = null;
-    function saveWorkspaceSettings(partialData) {
+    let workspaceTimer = null;
+    function saveWorkspaceSettings(partial) {
+      persistLocalState();
       if (!isCloudEnabled || !currentUser || !db) return;
-      clearTimeout(workspaceSaveTimer);
-      workspaceSaveTimer = setTimeout(async () => {
+      clearTimeout(workspaceTimer);
+      workspaceTimer = setTimeout(async () => {
         try {
-          const workspaceRef = doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'workspace');
-          await setDoc(workspaceRef, partialData, { merge: true });
-          const statusEl = document.getElementById('consensusSaveStatus');
-          if (statusEl) {
-            statusEl.textContent = '已同步';
-            statusEl.className = 'text-xs text-emerald-600 font-medium';
+          const ref = doc(db, "artifacts", appId, "public", "data", "settings", "workspace");
+          await setDoc(ref, partial, { merge: true });
+          const badge = document.getElementById("consensusSaveStatus");
+          if (badge) {
+            badge.textContent = "SYNCED";
+            badge.className = "font-mono-tabular text-[11px] text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded";
           }
         } catch (err) {
-          console.error('儲存設定失敗:', err);
+          console.error("雲端儲存工作區失敗:", err);
         }
-      }, 450);
+      }, 400);
     }
 
-    // ==========================================
-    // 4. UI 渲染：7 個組員對話框
-    // ==========================================
+    // ======================================================
+    // 模組切換與漢堡側邊總覽 Drawer
+    // ======================================================
+    window.switchModule = function (moduleName) {
+      state.activeModule = moduleName;
+      document.querySelectorAll(".module-view").forEach((sec) => {
+        sec.classList.toggle("hidden", sec.id !== `module-${moduleName}`);
+      });
+
+      document.querySelectorAll(".module-tab-btn").forEach((btn) => {
+        const isActive = btn.id === `tabBtn-${moduleName}`;
+        btn.className = isActive
+          ? "module-tab-btn px-3 py-1.5 rounded-md text-xs font-semibold transition-all bg-slate-100 text-slate-900 whitespace-nowrap"
+          : "module-tab-btn px-3 py-1.5 rounded-md text-xs font-medium transition-all text-slate-400 hover:text-slate-100 whitespace-nowrap";
+      });
+
+      if (moduleName === "hub") {
+        window.renderHubOverview();
+        renderSynthesisHistory();
+      } else if (moduleName === "calendar") {
+        renderCalendarModule();
+      } else if (moduleName === "todos") {
+        renderTodosView();
+      }
+    };
+
+    window.openDrawer = function () {
+      renderDrawerPinnedEvents();
+      renderDrawerMemberJumpList();
+      renderHeaderAndDrawerStats();
+      const backdrop = document.getElementById("drawerBackdrop");
+      const panel = document.getElementById("sideDrawer");
+      backdrop.classList.remove("hidden");
+      panel.classList.remove("-translate-x-full");
+      requestAnimationFrame(() => {
+        backdrop.classList.remove("opacity-0");
+      });
+    };
+
+    window.closeDrawer = function () {
+      const backdrop = document.getElementById("drawerBackdrop");
+      const panel = document.getElementById("sideDrawer");
+      backdrop.classList.add("opacity-0");
+      panel.classList.add("-translate-x-full");
+      setTimeout(() => {
+        backdrop.classList.add("hidden");
+      }, 220);
+    };
+
+    window.jumpToMemberCard = function (memberId) {
+      window.switchModule("matrix");
+      window.closeDrawer();
+      setTimeout(() => {
+        const card = document.getElementById(`member-card-${memberId}`);
+        if (card) {
+          card.scrollIntoView({ behavior: "smooth", block: "center" });
+          card.classList.add("ring-2", "ring-sky-500");
+          setTimeout(() => card.classList.remove("ring-2", "ring-sky-500"), 1400);
+        }
+      }, 120);
+    };
+
+    function renderDrawerPinnedEvents() {
+      const container = document.getElementById("drawerPinnedEventsList");
+      if (!container) return;
+      const pinned = getSortedPinnedEvents();
+      if (pinned.length === 0) {
+        container.innerHTML = `<div class="text-xs text-slate-500 py-2">目前尚無釘選的重點行程</div>`;
+        return;
+      }
+      container.innerHTML = pinned
+        .slice(0, 5)
+        .map(
+          (ev) => `
+          <div class="p-2.5 rounded-lg border border-amber-500/30 bg-amber-500/10 text-xs">
+            <div class="font-mono-tabular text-[10px] text-amber-300">${escapeHtml(ev.date)} · ${escapeHtml(ev.time || "全天")}</div>
+            <div class="font-semibold text-white mt-0.5 truncate">${escapeHtml(ev.title)}</div>
+          </div>
+        `
+        )
+        .join("");
+    }
+
+    function renderDrawerMemberJumpList() {
+      const container = document.getElementById("drawerMemberJumpList");
+      if (!container) return;
+      container.innerHTML = MEMBER_NODES.map((m) => {
+        const count = state.ideas.filter((i) => Number(i.memberId) === m.id).length;
+        const name = state.memberNames[m.id] || m.defaultName;
+        return `
+          <button
+            type="button"
+            onclick="window.jumpToMemberCard(${m.id})"
+            class="w-full px-3 py-2 rounded-lg border border-slate-800/80 bg-slate-900/40 hover:bg-slate-800 text-left flex items-center justify-between gap-2 transition-colors"
+          >
+            <span class="flex items-center gap-2 min-w-0">
+              <span class="font-mono-tabular text-[11px] text-slate-400 shrink-0">${m.code}</span>
+              <span class="text-xs text-slate-200 truncate">${escapeHtml(name)}</span>
+            </span>
+            <span class="font-mono-tabular text-[11px] text-slate-400 shrink-0">${count}</span>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function renderHeaderAndDrawerStats() {
+      const notesCount = state.ideas.length;
+      const pinnedCount = state.events.filter((e) => e.pinned).length;
+      const activeTodosCount = state.todos.filter((t) => !t.completed).length;
+
+      document.getElementById("totalIdeasCount").textContent = notesCount;
+      document.getElementById("headerPinnedCount").textContent = pinnedCount;
+      document.getElementById("headerDueTasksCount").textContent = activeTodosCount;
+      document.getElementById("hubIdeaCountBadge").textContent = `${notesCount} NOTES READY`;
+
+      document.getElementById("drawerProjectTitle").textContent = state.projectTitle || "未命名專題";
+      document.getElementById("drawerStatNotes").textContent = notesCount;
+      document.getElementById("drawerStatPinned").textContent = pinnedCount;
+      document.getElementById("drawerStatTodos").textContent = activeTodosCount;
+
+      const hasAnyData =
+        notesCount > 0 || state.events.length > 0 || state.todos.length > 0 || state.syntheses.length > 0;
+      document.getElementById("emptyOnboardingBanner").classList.toggle("hidden", hasAnyData);
+    }
+
+    // ======================================================
+    // 模組 01：7 節點靈感矩陣
+    // ======================================================
     function renderMemberGridSkeleton() {
-      const grid = document.getElementById('memberGrid');
-      grid.innerHTML = MEMBER_THEMES.map((m) => `
-        <div id="member-card-${m.id}" class="bg-white rounded-2xl border ${m.border} shadow-sm flex flex-col h-[460px] sm:h-[490px] overflow-hidden transition-shadow hover:shadow-md">
-          <!-- 卡片標頭：頭像、可編輯姓名、計數、放大按鈕 -->
-          <div class="${m.headerBg} px-3.5 py-2.5 border-b ${m.border} flex items-center justify-between gap-2 shrink-0">
+      const grid = document.getElementById("memberGrid");
+      grid.innerHTML = MEMBER_NODES.map(
+        (m) => `
+        <div id="member-card-${m.id}" class="bg-white rounded-xl border border-slate-200 flex flex-col h-[460px] overflow-hidden transition-shadow">
+          <div class="h-1 ${m.barClass} w-full shrink-0"></div>
+          <div class="px-3.5 py-2.5 border-b border-slate-200/80 bg-slate-50/70 flex items-center justify-between gap-2 shrink-0">
             <div class="flex items-center gap-2 min-w-0 flex-1">
-              <span class="w-7 h-7 rounded-full ${m.badgeBg} text-white text-xs font-bold flex items-center justify-center shrink-0 shadow-xs">
-                ${m.id}
+              <span class="font-mono-tabular text-[11px] font-semibold px-2 py-0.5 rounded ${m.chipClass} border shrink-0">
+                ${m.code}
               </span>
               <input
                 id="member-name-input-${m.id}"
                 type="text"
-                value="${escapeHtml(state.memberNames[m.id])}"
+                value="${escapeHtml(state.memberNames[m.id] || m.defaultName)}"
                 onchange="window.handleMemberNameChange(${m.id}, this.value)"
-                aria-label="組員 ${m.id} 姓名"
-                class="font-bold text-sm text-slate-800 bg-transparent border border-transparent hover:border-slate-300/80 focus:border-slate-400 focus:bg-white rounded-md px-1.5 py-0.5 outline-none w-full truncate transition-all"
-                placeholder="輸入姓名..."
+                aria-label="${m.code} 成員名稱與職能"
+                class="font-bold text-xs sm:text-sm text-slate-900 bg-transparent border border-transparent hover:border-slate-300 focus:border-slate-900 focus:bg-white rounded px-1.5 py-0.5 outline-none w-full truncate transition-all"
               />
             </div>
-            <div class="flex items-center gap-1.5 shrink-0">
-              <span id="member-count-${m.id}" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-white/80 ${m.textAccent} border ${m.border}">
+            <div class="flex items-center gap-1 shrink-0">
+              <span id="member-count-${m.id}" class="font-mono-tabular text-[11px] font-semibold px-2 py-0.5 rounded bg-white text-slate-700 border border-slate-200">
                 0
               </span>
               <button
+                type="button"
                 onclick="window.openFocusModal(${m.id})"
-                class="p-1.5 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-white/80 transition-colors"
-                title="放大對話框"
+                class="p-1.5 rounded-md text-slate-500 hover:text-slate-900 hover:bg-slate-200/60 transition-colors"
+                title="放大檢視此節點"
               >
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
                 </svg>
               </button>
             </div>
           </div>
 
-          <!-- 訊息捲動區 -->
-          <div id="member-messages-${m.id}" class="flex-1 overflow-y-auto p-3 space-y-2.5 bg-slate-50/40 custom-scrollbar">
-            <!-- 動態渲染訊息氣泡 -->
-          </div>
+          <div id="member-messages-${m.id}" class="flex-1 overflow-y-auto p-3 space-y-2.5 bg-[#F8FAFC] custom-scrollbar"></div>
 
-          <!-- 底部輸入區 -->
-          <div class="p-2.5 bg-white border-t border-slate-100 space-y-2 shrink-0">
-            <!-- 標籤選擇器 -->
+          <div class="p-2.5 bg-white border-t border-slate-200/80 space-y-2 shrink-0">
             <div class="flex items-center gap-1 overflow-x-auto pb-0.5 custom-scrollbar">
-              ${TAGS.map(tag => `
+              ${DIMENSIONS.map(
+                (tag) => `
                 <button
                   type="button"
                   data-member="${m.id}"
                   data-tag="${tag}"
                   onclick="window.selectMemberTag(${m.id}, '${tag}')"
-                  class="tag-btn-${m.id} shrink-0 text-[11px] px-2 py-0.5 rounded-full border transition-all ${state.selectedTags[m.id] === tag ? `${m.badgeBg} text-white border-transparent font-medium` : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'}"
+                  class="tag-btn-${m.id} shrink-0 text-[11px] px-2 py-0.5 rounded border transition-all ${
+                  state.selectedTags[m.id] === tag
+                    ? "bg-slate-900 text-white border-slate-900 font-medium"
+                    : "bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100"
+                }"
                 >
                   ${tag}
                 </button>
-              `).join('')}
+              `
+              ).join("")}
             </div>
 
-            <!-- 輸入框與送出按鈕 -->
             <div class="flex items-end gap-1.5">
               <textarea
                 id="member-input-${m.id}"
                 rows="1"
-                placeholder="輸入靈感... (Enter 送出)"
+                placeholder="輸入洞察筆記... (Enter 送出)"
                 onkeydown="window.handleInputKeydown(event, ${m.id})"
-                class="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 ${m.ring} resize-none max-h-24 custom-scrollbar"
+                class="flex-1 px-3 py-2 rounded-lg border border-slate-300 text-xs sm:text-sm text-slate-900 focus:outline-none focus:border-slate-900 resize-none max-h-24 custom-scrollbar"
               ></textarea>
               <button
+                type="button"
                 onclick="window.submitIdea(${m.id})"
-                class="px-3 py-2 rounded-xl ${m.btnBg} text-white text-sm font-medium shadow-xs transition-colors shrink-0 flex items-center justify-center h-[38px]"
-                title="送出靈感"
+                class="px-3 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition-colors shrink-0 h-[38px]"
               >
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
-                </svg>
+                記錄
               </button>
             </div>
           </div>
         </div>
-      `).join('');
+      `
+      ).join("");
     }
 
     function renderAll() {
-      // 更新總數與空狀態提示
-      const total = state.ideas.length;
-      document.getElementById('totalIdeasCount').textContent = total;
-      document.getElementById('hubIdeaCountBadge').textContent = `${total} 則靈感待整合`;
+      renderHeaderAndDrawerStats();
 
-      const banner = document.getElementById('emptyOnboardingBanner');
-      if (total === 0) {
-        banner.classList.remove('hidden');
-      } else {
-        banner.classList.add('hidden');
-      }
-
-      // 渲染 7 個對話框內容
-      MEMBER_THEMES.forEach((m) => {
-        const memberIdeas = state.ideas.filter(i => Number(i.memberId) === m.id);
+      MEMBER_NODES.forEach((m) => {
+        const list = state.ideas.filter((i) => Number(i.memberId) === m.id);
         const countEl = document.getElementById(`member-count-${m.id}`);
-        if (countEl) countEl.textContent = memberIdeas.length;
+        if (countEl) countEl.textContent = list.length;
 
         const container = document.getElementById(`member-messages-${m.id}`);
         if (!container) return;
 
-        if (memberIdeas.length === 0) {
+        if (list.length === 0) {
           container.innerHTML = `
             <div class="h-full flex flex-col items-center justify-center text-center px-4 py-8 text-slate-400">
-              <div class="text-2xl mb-1.5 opacity-60">💭</div>
-              <p class="text-xs">還沒有靈感喔！<br>在下方輸入你的第一個想法吧</p>
+              <span class="font-mono-tabular text-[11px] uppercase tracking-wider">NO ENTRIES</span>
+              <p class="text-xs mt-1">於下方輸入 ${escapeHtml(state.memberNames[m.id] || m.defaultName)} 的研究洞察</p>
             </div>
           `;
         } else {
-          container.innerHTML = memberIdeas.map(idea => renderIdeaBubble(idea, m)).join('');
+          container.innerHTML = list.map((idea) => renderInsightCard(idea, m)).join("");
           container.scrollTop = container.scrollHeight;
         }
       });
 
-      // 若放大 Modal 開啟中，同步更新
       if (state.focusMemberId) {
         renderFocusModalContent(state.focusMemberId);
       }
 
-      // 更新整合中心篩選清單
-      updateMemberFilterDropdown();
-      renderHubOverview();
+      populateOwnerSelects();
+      window.renderHubOverview();
+      renderCalendarModule();
+      renderTodosView();
+      renderDrawerMemberJumpList();
     }
 
-    function renderIdeaBubble(idea, theme) {
+    function renderInsightCard(idea, node) {
       const timeStr = formatTime(idea.createdAt);
       return `
-        <div class="group relative ${theme.bubbleBg} border rounded-xl p-2.5 transition-all hover:shadow-xs">
+        <div class="group bg-white border border-slate-200/90 border-l-2 ${node.borderSoft} rounded-lg p-2.5 transition-colors hover:border-slate-300">
           <div class="flex items-center justify-between gap-2 mb-1">
-            <span class="inline-block text-[10px] font-medium px-1.5 py-0.5 rounded-md bg-white/90 text-slate-600 border border-slate-200/70">
-              ${escapeHtml(idea.tag || '💡 核心靈感')}
+            <span class="font-mono-tabular text-[10px] font-medium px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200/70">
+              ${escapeHtml(idea.tag || "核心論點")}
             </span>
-            <div class="flex items-center gap-1.5">
-              <span class="text-[10px] text-slate-400">${timeStr}</span>
+            <div class="flex items-center gap-1">
+              <span class="font-mono-tabular text-[10px] text-slate-400">${timeStr}</span>
               <button
+                type="button"
+                onclick="window.promoteIdeaToTodo('${idea.id}')"
+                class="opacity-70 group-hover:opacity-100 px-1.5 py-0.5 rounded text-[10px] text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors"
+                title="轉為時程待辦"
+              >
+                轉待辦
+              </button>
+              <button
+                type="button"
                 onclick="window.deleteIdea('${idea.id}')"
-                class="opacity-0 group-hover:opacity-100 focus:opacity-100 p-0.5 rounded text-slate-400 hover:text-rose-600 hover:bg-white transition-all"
-                title="刪除此靈感"
+                class="opacity-70 group-hover:opacity-100 p-0.5 rounded text-slate-400 hover:text-rose-700 hover:bg-rose-50 transition-colors"
+                title="刪除此筆洞察"
               >
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
@@ -767,257 +1719,265 @@
               </button>
             </div>
           </div>
-          <p class="text-sm text-slate-800 whitespace-pre-wrap break-words leading-relaxed">${escapeHtml(idea.text)}</p>
+          <p class="text-xs sm:text-sm text-slate-800 whitespace-pre-wrap break-words leading-relaxed">${escapeHtml(idea.text)}</p>
         </div>
       `;
     }
 
     function updateMemberNamesInUI() {
-      MEMBER_THEMES.forEach(m => {
+      MEMBER_NODES.forEach((m) => {
         const input = document.getElementById(`member-name-input-${m.id}`);
         if (input && document.activeElement !== input) {
           input.value = state.memberNames[m.id] || m.defaultName;
         }
       });
-      updateMemberFilterDropdown();
-      renderHubOverview();
+      populateOwnerSelects();
+      window.renderHubOverview();
+      renderTodosView();
+      renderDrawerMemberJumpList();
       if (state.focusMemberId) {
-        document.getElementById('focusModalName').textContent = state.memberNames[state.focusMemberId];
+        document.getElementById("focusModalName").textContent = state.memberNames[state.focusMemberId];
       }
     }
 
-    // ==========================================
-    // 5. 互動操作：新增、刪除靈感與更改姓名
-    // ==========================================
-    window.selectMemberTag = function(memberId, tag) {
+    function populateOwnerSelects() {
+      const ownerOptionsHtml =
+        `<option value="TEAM">全組共同 (TEAM)</option>` +
+        MEMBER_NODES.map(
+          (m) => `<option value="${m.id}">${m.code} · ${escapeHtml(state.memberNames[m.id] || m.defaultName)}</option>`
+        ).join("");
+
+      const eventOwner = document.getElementById("eventOwnerSelect");
+      if (eventOwner) {
+        const prev = eventOwner.value || "TEAM";
+        eventOwner.innerHTML = ownerOptionsHtml;
+        eventOwner.value = [...eventOwner.options].some((o) => o.value === prev) ? prev : "TEAM";
+      }
+
+      const todoOwner = document.getElementById("todoOwnerSelect");
+      if (todoOwner) {
+        const prev = todoOwner.value || "TEAM";
+        todoOwner.innerHTML = ownerOptionsHtml;
+        todoOwner.value = [...todoOwner.options].some((o) => o.value === prev) ? prev : "TEAM";
+      }
+
+      const todoFilter = document.getElementById("todoOwnerFilter");
+      if (todoFilter) {
+        const prev = todoFilter.value || "all";
+        todoFilter.innerHTML = `<option value="all">全部負責人</option>` + ownerOptionsHtml;
+        todoFilter.value = [...todoFilter.options].some((o) => o.value === prev) ? prev : "all";
+      }
+
+      const hubFilter = document.getElementById("hubMemberFilter");
+      if (hubFilter) {
+        const prev = hubFilter.value || "all";
+        hubFilter.innerHTML =
+          `<option value="all">全部成員 (M-01 ~ M-07)</option>` +
+          MEMBER_NODES.map(
+            (m) => `<option value="${m.id}">${m.code} · ${escapeHtml(state.memberNames[m.id] || m.defaultName)}</option>`
+          ).join("");
+        hubFilter.value = [...hubFilter.options].some((o) => o.value === prev) ? prev : "all";
+      }
+    }
+
+    function getOwnerLabel(ownerVal) {
+      if (!ownerVal || ownerVal === "TEAM") return "全組共同 (TEAM)";
+      const node = MEMBER_NODES.find((m) => String(m.id) === String(ownerVal));
+      if (!node) return String(ownerVal);
+      return `${node.code} · ${state.memberNames[node.id] || node.defaultName}`;
+    }
+
+    window.selectMemberTag = function (memberId, tag) {
       state.selectedTags[memberId] = tag;
-      const theme = MEMBER_THEMES.find(m => m.id === memberId);
-      document.querySelectorAll(`.tag-btn-${memberId}`).forEach(btn => {
-        if (btn.dataset.tag === tag) {
-          btn.className = `tag-btn-${memberId} shrink-0 text-[11px] px-2 py-0.5 rounded-full border transition-all ${theme.badgeBg} text-white border-transparent font-medium`;
-        } else {
-          btn.className = `tag-btn-${memberId} shrink-0 text-[11px] px-2 py-0.5 rounded-full border transition-all bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100`;
-        }
+      document.querySelectorAll(`.tag-btn-${memberId}`).forEach((btn) => {
+        btn.className =
+          btn.dataset.tag === tag
+            ? `tag-btn-${memberId} shrink-0 text-[11px] px-2 py-0.5 rounded border transition-all bg-slate-900 text-white border-slate-900 font-medium`
+            : `tag-btn-${memberId} shrink-0 text-[11px] px-2 py-0.5 rounded border transition-all bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100`;
       });
     };
 
-    window.handleInputKeydown = function(e, memberId) {
-      if (e.key === 'Enter' && !e.shiftKey) {
+    window.handleInputKeydown = function (e, memberId) {
+      if (e.key === "Enter" && !e.shiftKey) {
         e.preventDefault();
         window.submitIdea(memberId);
       }
     };
 
-    window.submitIdea = async function(memberId, customText = null) {
+    window.submitIdea = async function (memberId, customText = null) {
       const inputEl = document.getElementById(`member-input-${memberId}`);
-      const text = (customText !== null ? customText : inputEl.value).trim();
+      const text = (customText !== null ? customText : inputEl?.value || "").trim();
       if (!text) return;
 
-      const tag = state.selectedTags[memberId] || '💡 核心靈感';
-      const newIdea = {
+      const tag = state.selectedTags[memberId] || "核心論點";
+      const record = {
+        id: "idea_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
         memberId: Number(memberId),
         text,
         tag,
-        createdAt: Date.now()
+        createdAt: Date.now(),
       };
 
-      if (customText === null && inputEl) {
-        inputEl.value = '';
-      }
+      if (customText === null && inputEl) inputEl.value = "";
 
       if (isCloudEnabled && currentUser && db) {
         try {
-          const ideasCol = collection(db, 'artifacts', appId, 'public', 'data', 'ideas');
-          await addDoc(ideasCol, newIdea);
+          await addDoc(collection(db, "artifacts", appId, "public", "data", "ideas"), record);
         } catch (err) {
-          console.error('新增靈感失敗:', err);
-          showToast('送出失敗，請檢查網路連線', 'error');
+          console.error("雲端新增洞察失敗:", err);
         }
       } else {
-        state.ideas.push({ id: 'local_' + Date.now() + Math.random(), ...newIdea });
+        state.ideas.push(record);
+        persistLocalState();
         renderAll();
       }
     };
 
-    window.deleteIdea = async function(ideaId) {
+    window.deleteIdea = async function (ideaId) {
       if (isCloudEnabled && currentUser && db) {
         try {
-          const ideaRef = doc(db, 'artifacts', appId, 'public', 'data', 'ideas', ideaId);
-          await deleteDoc(ideaRef);
+          await deleteDoc(doc(db, "artifacts", appId, "public", "data", "ideas", ideaId));
         } catch (err) {
-          console.error('刪除靈感失敗:', err);
-          showToast('刪除失敗', 'error');
+          console.error("雲端刪除洞察失敗:", err);
         }
       } else {
-        state.ideas = state.ideas.filter(i => i.id !== ideaId);
+        state.ideas = state.ideas.filter((i) => i.id !== ideaId);
+        persistLocalState();
         renderAll();
       }
     };
 
-    window.handleMemberNameChange = function(memberId, newName) {
-      const cleanName = newName.trim() || `組員 ${memberId}`;
-      state.memberNames[memberId] = cleanName;
-      updateMemberFilterDropdown();
-      renderHubOverview();
+    window.handleMemberNameChange = function (memberId, newName) {
+      const node = MEMBER_NODES.find((m) => m.id === memberId);
+      state.memberNames[memberId] = newName.trim() || node?.defaultName || `成員 0${memberId}`;
+      updateMemberNamesInUI();
       saveWorkspaceSettings({ memberNames: state.memberNames });
     };
 
-    // ==========================================
-    // 6. 放大檢視 Modal (Focus Mode)
-    // ==========================================
-    window.openFocusModal = function(memberId) {
-      state.focusMemberId = memberId;
-      const modal = document.getElementById('focusModal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-      renderFocusModalContent(memberId);
-      setTimeout(() => document.getElementById('focusModalInput').focus(), 50);
+    window.promoteIdeaToTodo = function (ideaId) {
+      const idea = state.ideas.find((i) => i.id === ideaId);
+      if (!idea) return;
+      const newTodo = {
+        id: "todo_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        title: idea.text.length > 60 ? idea.text.slice(0, 60) + "..." : idea.text,
+        dueDate: addDaysToDateKey(todayStr, 2),
+        dueTime: "18:00",
+        owner: String(idea.memberId || "TEAM"),
+        priority: "medium",
+        estimate: `源自 ${idea.tag || "洞察"}`,
+        completed: false,
+        createdAt: Date.now(),
+      };
+      addTodoItem(newTodo);
+      showToast("已將洞察轉入「時程規劃待辦清單」（預計 2 日後 18:00 完成）", "success");
     };
 
-    window.closeFocusModal = function() {
+    // ======================================================
+    // 單一成員放大 Modal
+    // ======================================================
+    window.openFocusModal = function (memberId) {
+      state.focusMemberId = memberId;
+      const modal = document.getElementById("focusModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      renderFocusModalContent(memberId);
+      setTimeout(() => document.getElementById("focusModalInput").focus(), 40);
+    };
+
+    window.closeFocusModal = function () {
       state.focusMemberId = null;
-      const modal = document.getElementById('focusModal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
+      const modal = document.getElementById("focusModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
     };
 
     function renderFocusModalContent(memberId) {
-      const theme = MEMBER_THEMES.find(m => m.id === memberId);
-      const memberIdeas = state.ideas.filter(i => Number(i.memberId) === memberId);
+      const node = MEMBER_NODES.find((m) => m.id === memberId);
+      const list = state.ideas.filter((i) => Number(i.memberId) === memberId);
 
-      const avatar = document.getElementById('focusModalAvatar');
-      avatar.className = `w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold text-white shadow-xs ${theme.badgeBg}`;
-      avatar.textContent = memberId;
+      document.getElementById("focusModalCode").textContent = node.code;
+      document.getElementById("focusModalName").textContent = state.memberNames[memberId] || node.defaultName;
+      document.getElementById("focusModalCount").textContent = `${list.length} NOTES`;
 
-      document.getElementById('focusModalName').textContent = state.memberNames[memberId];
-      document.getElementById('focusModalCount').textContent = `${memberIdeas.length} 則靈感`;
-
-      const msgContainer = document.getElementById('focusModalMessages');
-      if (memberIdeas.length === 0) {
-        msgContainer.innerHTML = `<div class="h-full flex items-center justify-center text-slate-400 text-sm">尚無靈感，立即開始記錄吧！</div>`;
+      const container = document.getElementById("focusModalMessages");
+      if (list.length === 0) {
+        container.innerHTML = `<div class="h-full flex items-center justify-center text-slate-400 text-sm">尚無洞察紀錄</div>`;
       } else {
-        msgContainer.innerHTML = memberIdeas.map(idea => renderIdeaBubble(idea, theme)).join('');
-        msgContainer.scrollTop = msgContainer.scrollHeight;
+        container.innerHTML = list.map((item) => renderInsightCard(item, node)).join("");
+        container.scrollTop = container.scrollHeight;
       }
 
-      // 渲染 Modal 標籤列
-      const tagBar = document.getElementById('focusModalTagBar');
-      tagBar.innerHTML = TAGS.map(tag => `
+      const tagBar = document.getElementById("focusModalTagBar");
+      tagBar.innerHTML = DIMENSIONS.map(
+        (tag) => `
         <button
           type="button"
           onclick="window.selectModalTag(${memberId}, '${tag}')"
-          class="text-xs px-2.5 py-1 rounded-full border transition-all ${state.selectedTags[memberId] === tag ? `${theme.badgeBg} text-white border-transparent font-medium` : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'}"
+          class="text-xs px-2.5 py-1 rounded border transition-all ${
+          state.selectedTags[memberId] === tag
+            ? "bg-slate-900 text-white border-slate-900 font-medium"
+            : "bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100"
+        }"
         >
           ${tag}
         </button>
-      `).join('');
+      `
+      ).join("");
     }
 
-    window.selectModalTag = function(memberId, tag) {
+    window.selectModalTag = function (memberId, tag) {
       window.selectMemberTag(memberId, tag);
       renderFocusModalContent(memberId);
     };
 
-    window.sendIdeaFromModal = function() {
+    window.sendIdeaFromModal = function () {
       if (!state.focusMemberId) return;
-      const input = document.getElementById('focusModalInput');
+      const input = document.getElementById("focusModalInput");
       const text = input.value.trim();
       if (!text) return;
-      input.value = '';
+      input.value = "";
       window.submitIdea(state.focusMemberId, text);
     };
 
-    // ==========================================
-    // 7. 整合發想中心：全員靈感篩選總覽
-    // ==========================================
-    function updateMemberFilterDropdown() {
-      const select = document.getElementById('hubMemberFilter');
-      if (!select) return;
-      const currentVal = select.value;
-      select.innerHTML = `<option value="all">全部組員 (1~7)</option>` +
-        MEMBER_THEMES.map(m => `<option value="${m.id}">${escapeHtml(state.memberNames[m.id])}</option>`).join('');
-      select.value = currentVal || 'all';
-    }
-
-    window.renderHubOverview = function() {
-      const search = (document.getElementById('hubSearchInput')?.value || '').trim().toLowerCase();
-      const memberFilter = document.getElementById('hubMemberFilter')?.value || 'all';
-      const tagFilter = document.getElementById('hubTagFilter')?.value || 'all';
-
-      const filtered = state.ideas.filter(idea => {
-        if (memberFilter !== 'all' && String(idea.memberId) !== memberFilter) return false;
-        if (tagFilter !== 'all' && idea.tag !== tagFilter) return false;
-        if (search && !idea.text.toLowerCase().includes(search) && !(state.memberNames[idea.memberId] || '').toLowerCase().includes(search)) {
-          return false;
-        }
-        return true;
-      }).reverse(); // 總覽最新在上
-
-      document.getElementById('filteredIdeasCount').textContent = `顯示 ${filtered.length} 則`;
-      const container = document.getElementById('hubIdeasList');
-
-      if (filtered.length === 0) {
-        container.innerHTML = `<div class="text-center py-8 text-slate-400 text-sm">沒有符合條件的靈感</div>`;
-        return;
-      }
-
-      container.innerHTML = filtered.map(idea => {
-        const theme = MEMBER_THEMES.find(m => m.id === Number(idea.memberId)) || MEMBER_THEMES[0];
-        const mName = state.memberNames[idea.memberId] || `組員 ${idea.memberId}`;
-        return `
-          <div class="p-3 rounded-xl border border-slate-200/80 bg-slate-50/50 hover:bg-white transition-colors">
-            <div class="flex items-center justify-between gap-2 mb-1.5">
-              <div class="flex items-center gap-1.5">
-                <span class="w-5 h-5 rounded-full ${theme.badgeBg} text-white text-[10px] font-bold flex items-center justify-center">${idea.memberId}</span>
-                <span class="text-xs font-bold text-slate-700">${escapeHtml(mName)}</span>
-                <span class="text-[10px] px-1.5 py-0.5 rounded bg-white border border-slate-200 text-slate-600">${escapeHtml(idea.tag || '')}</span>
-              </div>
-              <span class="text-[10px] text-slate-400">${formatTime(idea.createdAt)}</span>
-            </div>
-            <p class="text-sm text-slate-700 whitespace-pre-wrap leading-relaxed">${escapeHtml(idea.text)}</p>
-          </div>
-        `;
-      }).join('');
-    };
-
-    // ==========================================
-    // 8. AI 整合發想引擎 (Gemini API + Exponential Backoff)
-    // ==========================================
+    // ======================================================
+    // 模組 02：AI 戰略整合中心
+    // ======================================================
     const AI_MODES = {
       proposals: {
-        label: '✨ 綜合專題提案',
-        instruction: '請綜合這 7 位組員的靈感，產出 3 個具體、有創意且可執行的專題提案。每個提案請包含：1. 專題名稱與一句話定位 2. 核心功能與亮點 3. 如何結合了哪幾位組員的靈感（請明確點出組員姓名） 4. 預期成果。'
+        label: "MODE 01 · 綜合專案提案",
+        instruction:
+          "請綜合 7 位成員的洞察，提出 3 個具體可行的專題提案。每個提案請條列：1. 專案名稱與定位 2. 核心功能與交付價值 3. 整合了哪些成員節點（標註 M-01~M-07 與姓名） 4. 驗證指標。",
       },
       connections: {
-        label: '🔗 共通點與創意碰撞',
-        instruction: '請深度分析這 7 位組員的靈感，整理出：1. 團隊的「核心共通主題」 2. 令人驚豔的「跨界創意碰撞組合」（將不同組員看似無關的想法結合） 3. 容易被忽略但極具潛力的「獨特觀點亮點」。請明確標註組員姓名。'
+        label: "MODE 02 · 交叉洞察與關聯",
+        instruction:
+          "請深度分析 7 位成員的洞察，整理出：1. 核心共通議題 2. 跨節點組合亮點（將不同成員的觀點串聯） 3. 需重點關注的差異化觀點。",
       },
       feasibility: {
-        label: '🚀 可行性與分工藍圖',
-        instruction: '請根據這 7 位組員的靈感，先收斂出一個最具可行性的主力專題方向，接著提供：1. 技術與執行可行性評估（含潛在風險與解法） 2. 建議的 MVP（最小可行性產品）開發階段 3. 專屬「7 人專題分工藍圖」（依據每位組員的靈感傾向，建議最適合負責的角色與任務）。'
-      }
+        label: "MODE 03 · 可行性與團隊分工",
+        instruction:
+          "請收斂出最具可行性的主力方向，並提供：1. 技術與執行可行性評估、主要風險與緩解策略 2. MVP 階段劃分 3. 7 人分工建議（對應 M-01 至 M-07 職能）。",
+      },
     };
 
-    window.selectAiMode = function(mode) {
+    window.selectAiMode = function (mode) {
       state.aiMode = mode;
-      document.querySelectorAll('.ai-mode-btn').forEach(btn => {
-        const isSelected = btn.dataset.mode === mode;
-        if (isSelected) {
-          btn.className = 'ai-mode-btn text-left p-3 rounded-xl border-2 border-indigo-500 bg-indigo-50/70 transition-all';
-          btn.querySelector('div:first-child').className = 'font-bold text-sm text-indigo-900';
-          btn.querySelector('div:last-child').className = 'text-xs text-indigo-700/80 mt-1';
-        } else {
-          btn.className = 'ai-mode-btn text-left p-3 rounded-xl border-2 border-slate-200 bg-white hover:border-slate-300 transition-all';
-          btn.querySelector('div:first-child').className = 'font-bold text-sm text-slate-800';
-          btn.querySelector('div:last-child').className = 'text-xs text-slate-500 mt-1';
-        }
+      document.querySelectorAll(".ai-mode-btn").forEach((btn) => {
+        const active = btn.dataset.mode === mode;
+        btn.className = active
+          ? "ai-mode-btn text-left p-3 rounded-lg border border-slate-900 bg-slate-900 text-white transition-all"
+          : "ai-mode-btn text-left p-3 rounded-lg border border-slate-200 bg-white text-slate-900 hover:border-slate-400 transition-all";
+        const codeEl = btn.children[0];
+        const descEl = btn.children[2];
+        if (codeEl) codeEl.className = `font-mono-tabular text-[10px] uppercase tracking-wider ${active ? "text-sky-300" : "text-slate-500"}`;
+        if (descEl) descEl.className = `text-xs mt-1 ${active ? "text-slate-300" : "text-slate-500"}`;
       });
     };
 
-    window.runAiSynthesis = async function() {
+    window.runAiSynthesis = async function () {
       if (state.isGeneratingAi) return;
       if (state.ideas.length === 0) {
-        showToast('目前還沒有任何靈感，請先在對話框輸入靈感或點擊「載入範例靈感」！', 'error');
+        showToast("目前尚無靈感洞察，請先輸入內容或載入範例資料", "error");
         return;
       }
 
@@ -1025,460 +1985,1470 @@
       setAiLoadingState(true);
 
       const modeConfig = AI_MODES[state.aiMode] || AI_MODES.proposals;
-      const customPrompt = document.getElementById('aiCustomPrompt').value.trim();
+      const customPrompt = document.getElementById("aiCustomPrompt").value.trim();
 
-      // 彙整 7 位組員的靈感文字
-      let ideasDigest = '';
-      MEMBER_THEMES.forEach(m => {
-        const mIdeas = state.ideas.filter(i => Number(i.memberId) === m.id);
-        const mName = state.memberNames[m.id] || `組員 ${m.id}`;
-        ideasDigest += `\n【${mName}】(${mIdeas.length} 則靈感)：\n`;
+      let digest = "";
+      MEMBER_NODES.forEach((m) => {
+        const mIdeas = state.ideas.filter((i) => Number(i.memberId) === m.id);
+        const mName = state.memberNames[m.id] || m.defaultName;
+        digest += `\n[${m.code}] ${mName} (${mIdeas.length} 則)：\n`;
         if (mIdeas.length === 0) {
-          ideasDigest += `- （尚未提供靈感）\n`;
+          digest += `- （尚無紀錄）\n`;
         } else {
-          mIdeas.forEach(i => {
-            ideasDigest += `- [${i.tag}] ${i.text}\n`;
+          mIdeas.forEach((i) => {
+            digest += `- (${i.tag || "核心論點"}) ${i.text}\n`;
           });
         }
       });
 
-      const systemPrompt = `你是一位頂尖的專題指導顧問與創意引導師，擅長將多人團隊零散的發想整合成結構清晰、具說服力且可落地的專題企劃。
-請全程使用「繁體中文（台灣用語）」，語氣專業、正向且具啟發性。
-請使用清晰的 Markdown 格式（使用 ## 標題、### 子標題、條列式清單與 **粗體** 重點）來排版，讓組員一目了然。`;
-
-      const userQuery = `專題名稱：${state.projectTitle}
-任務模式：${modeConfig.label}
-具體要求：${modeConfig.instruction}
-${customPrompt ? `團隊補充要求：${customPrompt}\n` : ''}
-以下是 7 位組員收集到的所有靈感：
-${ideasDigest}
-
-請開始進行整合發想：`;
+      const systemPrompt =
+        "你是一位資深企業策略顧問與技術架構總監，擅長將多方團隊的零散洞察收斂為清晰、務實、具決策價值的專題戰略報告。請全程使用繁體中文，語氣沉穩專業，使用清晰的 Markdown 標題與條列。";
+      const userQuery = `專案名稱：${state.projectTitle}\n分析模式：${modeConfig.label}\n任務指令：${modeConfig.instruction}\n${
+        customPrompt ? `補充約束：${customPrompt}\n` : ""
+      }\n7 節點洞察彙整：\n${digest}`;
 
       try {
-        const aiText = await callGeminiWithBackoff(systemPrompt, userQuery);
+        let outputText = "";
+        try {
+          outputText = await callGeminiWithBackoff(systemPrompt, userQuery);
+        } catch {
+          outputText = buildLocalExecutiveSynthesis(state.aiMode, customPrompt);
+        }
+
         const record = {
+          id: "syn_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
           mode: state.aiMode,
           modeLabel: modeConfig.label,
           customPrompt,
-          content: aiText,
+          content: outputText,
           ideaCount: state.ideas.length,
           pinned: false,
-          createdAt: Date.now()
+          createdAt: Date.now(),
         };
 
         if (isCloudEnabled && currentUser && db) {
-          const synthCol = collection(db, 'artifacts', appId, 'public', 'data', 'syntheses');
-          await addDoc(synthCol, record);
+          await addDoc(collection(db, "artifacts", appId, "public", "data", "syntheses"), record);
         } else {
-          state.syntheses.unshift({ id: 'local_ai_' + Date.now(), ...record });
+          state.syntheses.unshift(record);
+          persistLocalState();
           renderSynthesisHistory();
         }
 
-        showToast('AI 整合發想完成！已儲存至歷史紀錄', 'success');
-      } catch (err) {
-        console.error('AI 整合失敗:', err);
-        showToast('AI 整合過程發生錯誤，請稍後再試', 'error');
+        showToast("整合分析報告已產生", "success");
       } finally {
         state.isGeneratingAi = false;
         setAiLoadingState(false);
       }
     };
 
-    async function callGeminiWithBackoff(systemPrompt, userQuery, maxRetries = 3) {
-      const apiKey = ""; // 環境會自動注入
-      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+    function buildLocalExecutiveSynthesis(mode, customPrompt) {
+      const activeNodes = MEMBER_NODES.filter((m) => state.ideas.some((i) => Number(i.memberId) === m.id));
+      const lines = [];
+      lines.push(`## 戰略摘要（${state.projectTitle}）`);
+      lines.push(
+        `本次共彙整 **${activeNodes.length} / 7** 位成員節點、共 **${state.ideas.length}** 則結構化洞察${
+          customPrompt ? `；附加約束條件為「${customPrompt}」` : ""
+        }。`
+      );
 
+      if (mode === "proposals") {
+        lines.push(`## 建議專案方向`);
+        activeNodes.slice(0, 3).forEach((m, idx) => {
+          const firstNote = state.ideas.find((i) => Number(i.memberId) === m.id);
+          lines.push(
+            `### 方向 ${idx + 1}：以「${m.code}」洞察為核心之戰略模組`,
+            `- **核心切入點**：${firstNote ? firstNote.text : "待補充"}`,
+            `- **建議交付**：完成可演示原型、量化成效指標與操作手冊`
+          );
+        });
+      } else if (mode === "connections") {
+        lines.push(`## 跨節點洞察關聯`);
+        DIMENSIONS.forEach((dim) => {
+          const matched = state.ideas.filter((i) => i.tag === dim);
+          if (matched.length > 0) {
+            lines.push(`### ${dim}（${matched.length} 則）`);
+            matched.forEach((item) => {
+              const node = MEMBER_NODES.find((n) => n.id === Number(item.memberId));
+              lines.push(`- **${node?.code || ""} ${state.memberNames[item.memberId] || ""}**：${item.text}`);
+            });
+          }
+        });
+      } else {
+        lines.push(`## 7 節點分工與執行建議`);
+        MEMBER_NODES.forEach((m) => {
+          const count = state.ideas.filter((i) => Number(i.memberId) === m.id).length;
+          lines.push(
+            `- **${m.code} ${state.memberNames[m.id] || m.defaultName}**（目前 ${count} 則洞察）：負責對應領域規格收斂、原型驗證與交付物檢核。`
+          );
+        });
+      }
+      return lines.join("\n");
+    }
+
+    async function callGeminiWithBackoff(systemPrompt, userQuery, maxRetries = 2) {
+      const apiKey = typeof __gemini_api_key !== "undefined" ? __gemini_api_key : "";
+      if (!apiKey) throw new Error("No API key configured");
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(
+        apiKey
+      )}`;
       const payload = {
         contents: [{ parts: [{ text: userQuery }] }],
-        systemInstruction: { parts: [{ text: systemPrompt }] }
+        systemInstruction: { parts: [{ text: systemPrompt }] },
       };
 
       for (let attempt = 0; attempt <= maxRetries; attempt++) {
         try {
-          const response = await fetch(apiUrl, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload)
+          const res = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
           });
-
-          if (!response.ok) {
-            throw new Error(`HTTP ${response.status}`);
-          }
-
-          const result = await response.json();
-          const text = result?.candidates?.[0]?.content?.parts?.[0]?.text;
-          if (!text) throw new Error('Empty response from Gemini');
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (!text) throw new Error("Empty text");
           return text;
         } catch (err) {
           if (attempt === maxRetries) throw err;
-          const delay = Math.pow(2, attempt) * 1000;
-          await new Promise(res => setTimeout(res, delay));
+          await new Promise((r) => setTimeout(r, Math.pow(2, attempt) * 700));
         }
       }
     }
 
     function setAiLoadingState(loading) {
-      const btn = document.getElementById('generateAiBtn');
-      const spinner = document.getElementById('aiBtnSpinner');
-      const text = document.getElementById('aiBtnText');
+      const btn = document.getElementById("generateAiBtn");
+      const spinner = document.getElementById("aiBtnSpinner");
+      const text = document.getElementById("aiBtnText");
       btn.disabled = loading;
-      if (loading) {
-        spinner.classList.remove('hidden');
-        text.textContent = 'AI 正在整合 7 位組員靈感...';
-      } else {
-        spinner.classList.add('hidden');
-        text.textContent = '開始 AI 整合發想';
-      }
+      spinner.classList.toggle("hidden", !loading);
+      text.textContent = loading ? "正在彙整分析..." : "執行整合分析";
     }
 
     function renderSynthesisHistory() {
-      const container = document.getElementById('synthesisHistoryList');
-      document.getElementById('historyCountBadge').textContent = state.syntheses.length;
+      const container = document.getElementById("synthesisHistoryList");
+      document.getElementById("historyCountBadge").textContent = state.syntheses.length;
 
       if (state.syntheses.length === 0) {
         container.innerHTML = `
-          <div class="bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center">
-            <div class="text-3xl mb-2">🧠</div>
-            <p class="text-sm font-medium text-slate-700">尚未產生任何 AI 整合紀錄</p>
-            <p class="text-xs text-slate-500 mt-1">在上方選擇發想模式並點擊「開始 AI 整合發想」，即可將 7 位組員的想法轉化為專題企劃！</p>
+          <div class="bg-white rounded-xl border border-dashed border-slate-300 p-7 text-center text-xs sm:text-sm text-slate-500">
+            尚未產生整合分析報告。選擇模式並點擊「執行整合分析」即可產出結構化報告。
           </div>
         `;
         return;
       }
 
-      container.innerHTML = state.syntheses.map(item => `
-        <article class="bg-white rounded-2xl border ${item.pinned ? 'border-amber-300 ring-1 ring-amber-200' : 'border-slate-200/80'} shadow-sm overflow-hidden">
-          <div class="px-5 py-3 ${item.pinned ? 'bg-amber-50/70' : 'bg-slate-50/80'} border-b border-slate-100 flex items-center justify-between gap-2 flex-wrap">
-            <div class="flex items-center gap-2 flex-wrap">
-              <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800">${escapeHtml(item.modeLabel || 'AI 整合')}</span>
-              <span class="text-xs text-slate-500">彙整 ${item.ideaCount || 0} 則靈感</span>
-              <span class="text-xs text-slate-400">• ${formatFullTime(item.createdAt)}</span>
+      const sorted = [...state.syntheses].sort(
+        (a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || (b.createdAt || 0) - (a.createdAt || 0)
+      );
+
+      container.innerHTML = sorted
+        .map(
+          (item) => `
+          <article class="bg-white rounded-xl border ${
+            item.pinned ? "border-amber-400 ring-1 ring-amber-300/70" : "border-slate-200"
+          } overflow-hidden">
+            <div class="px-5 py-3 ${
+              item.pinned ? "bg-amber-50/70" : "bg-slate-50"
+            } border-b border-slate-200/80 flex items-center justify-between gap-2 flex-wrap">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="font-mono-tabular text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-900 text-white">
+                  ${escapeHtml(item.modeLabel || "SYNTHESIS")}
+                </span>
+                <span class="font-mono-tabular text-xs text-slate-500">${item.ideaCount || 0} NOTES</span>
+                <span class="font-mono-tabular text-xs text-slate-400">· ${formatFullTime(item.createdAt)}</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onclick="window.togglePinSynthesis('${item.id}', ${!item.pinned})"
+                  class="px-2.5 py-1 rounded border text-xs font-medium transition-colors ${
+                    item.pinned
+                      ? "bg-amber-200/80 border-amber-300 text-amber-950"
+                      : "bg-white border-slate-300 text-slate-700 hover:bg-slate-100"
+                  }"
+                >
+                  ${item.pinned ? "已釘選" : "釘選"}
+                </button>
+                <button
+                  type="button"
+                  onclick="window.copySynthesisText('${item.id}')"
+                  class="px-2.5 py-1 rounded border border-slate-300 bg-white hover:bg-slate-100 text-xs font-medium text-slate-700"
+                >
+                  複製
+                </button>
+                <button
+                  type="button"
+                  onclick="window.deleteSynthesis('${item.id}')"
+                  class="p-1.5 rounded text-slate-400 hover:text-rose-700 hover:bg-rose-50"
+                  title="刪除報告"
+                >
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                  </svg>
+                </button>
+              </div>
             </div>
-            <div class="flex items-center gap-1.5">
-              <button
-                onclick="window.togglePinSynthesis('${item.id}', ${!item.pinned})"
-                class="px-2.5 py-1 rounded-lg text-xs font-medium transition-colors ${item.pinned ? 'bg-amber-200/80 text-amber-900' : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200'}"
-                title="釘選此提案"
-              >
-                ${item.pinned ? '📌 已釘選' : '📌 釘選'}
-              </button>
-              <button
-                onclick="window.deleteSynthesis('${item.id}')"
-                class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors"
-                title="刪除紀錄"
-              >
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                </svg>
-              </button>
-            </div>
-          </div>
-          ${item.customPrompt ? `<div class="px-5 py-2 bg-indigo-50/40 border-b border-indigo-100/60 text-xs text-indigo-800"><strong>補充條件：</strong>${escapeHtml(item.customPrompt)}</div>` : ''}
-          <div class="p-5 ai-prose text-sm">
-            ${parseSimpleMarkdown(item.content)}
-          </div>
-        </article>
-      `).join('');
+            ${
+              item.customPrompt
+                ? `<div class="px-5 py-2 bg-slate-50/70 border-b border-slate-200/70 text-xs text-slate-700"><strong>補充條件：</strong>${escapeHtml(
+                    item.customPrompt
+                  )}</div>`
+                : ""
+            }
+            <div class="p-5 ai-prose">${parseSimpleMarkdown(item.content)}</div>
+          </article>
+        `
+        )
+        .join("");
     }
 
-    window.togglePinSynthesis = async function(id, pinned) {
+    window.togglePinSynthesis = async function (id, pinned) {
       if (isCloudEnabled && currentUser && db) {
-        try {
-          const ref = doc(db, 'artifacts', appId, 'public', 'data', 'syntheses', id);
-          await updateDoc(ref, { pinned });
-        } catch (err) {
-          console.error('更新釘選失敗:', err);
-        }
+        await updateDoc(doc(db, "artifacts", appId, "public", "data", "syntheses", id), { pinned });
       } else {
-        const target = state.syntheses.find(s => s.id === id);
+        const target = state.syntheses.find((s) => s.id === id);
         if (target) target.pinned = pinned;
-        state.syntheses.sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || b.createdAt - a.createdAt);
+        persistLocalState();
         renderSynthesisHistory();
       }
     };
 
-    window.deleteSynthesis = async function(id) {
+    window.deleteSynthesis = async function (id) {
       if (isCloudEnabled && currentUser && db) {
-        try {
-          const ref = doc(db, 'artifacts', appId, 'public', 'data', 'syntheses', id);
-          await deleteDoc(ref);
-        } catch (err) {
-          console.error('刪除整合紀錄失敗:', err);
-        }
+        await deleteDoc(doc(db, "artifacts", appId, "public", "data", "syntheses", id));
       } else {
-        state.syntheses = state.syntheses.filter(s => s.id !== id);
+        state.syntheses = state.syntheses.filter((s) => s.id !== id);
+        persistLocalState();
         renderSynthesisHistory();
       }
     };
 
-    // ==========================================
-    // 9. 範例靈感載入 & 匯出 Markdown
-    // ==========================================
-    window.confirmLoadSamples = function() {
-      if (state.ideas.length > 0) {
-        openConfirmModal(
-          '載入範例靈感',
-          '這會在 7 位組員的對話框中新增一組示範用的專題靈感（不會刪除現有資料），確定要載入嗎？',
-          () => loadSampleIdeas()
-        );
+    window.copySynthesisText = function (id) {
+      const target = state.syntheses.find((s) => s.id === id);
+      if (!target) return;
+      const ta = document.createElement("textarea");
+      ta.value = target.content;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast("已複製整合報告內容", "success");
+      } catch {
+        showToast("複製失敗", "error");
+      }
+      ta.remove();
+    };
+
+    window.renderHubOverview = function () {
+      const search = (document.getElementById("hubSearchInput")?.value || "").trim().toLowerCase();
+      const memberFilter = document.getElementById("hubMemberFilter")?.value || "all";
+      const tagFilter = document.getElementById("hubTagFilter")?.value || "all";
+
+      const filtered = state.ideas
+        .filter((idea) => {
+          if (memberFilter !== "all" && String(idea.memberId) !== memberFilter) return false;
+          if (tagFilter !== "all" && idea.tag !== tagFilter) return false;
+          const mName = (state.memberNames[idea.memberId] || "").toLowerCase();
+          if (search && !idea.text.toLowerCase().includes(search) && !mName.includes(search)) return false;
+          return true;
+        })
+        .slice()
+        .reverse();
+
+      const countBadge = document.getElementById("filteredIdeasCount");
+      if (countBadge) countBadge.textContent = `${filtered.length} ITEMS`;
+
+      const container = document.getElementById("hubIdeasList");
+      if (!container) return;
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="text-center py-8 text-xs text-slate-400">無符合篩選條件的洞察紀錄</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered
+        .map((idea) => {
+          const node = MEMBER_NODES.find((m) => m.id === Number(idea.memberId)) || MEMBER_NODES[0];
+          const mName = state.memberNames[idea.memberId] || node.defaultName;
+          return `
+            <div class="p-3 rounded-lg border border-slate-200 bg-slate-50/60">
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <div class="flex items-center gap-1.5 min-w-0">
+                  <span class="font-mono-tabular text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-900 text-white shrink-0">
+                    ${node.code}
+                  </span>
+                  <span class="text-xs font-bold text-slate-800 truncate">${escapeHtml(mName)}</span>
+                  <span class="font-mono-tabular text-[10px] px-1.5 py-0.5 rounded bg-white border border-slate-200 text-slate-600 shrink-0">
+                    ${escapeHtml(idea.tag || "")}
+                  </span>
+                </div>
+                <span class="font-mono-tabular text-[10px] text-slate-400 shrink-0">${formatTime(idea.createdAt)}</span>
+              </div>
+              <p class="text-xs sm:text-sm text-slate-700 whitespace-pre-wrap leading-relaxed">${escapeHtml(idea.text)}</p>
+            </div>
+          `;
+        })
+        .join("");
+    };
+
+    // ======================================================
+    // 模組 03：里程碑行事曆 (TimeTree 風格：釘選、插入、提醒)
+    // ======================================================
+    function getSortedPinnedEvents() {
+      return state.events
+        .filter((ev) => Boolean(ev.pinned))
+        .sort((a, b) => `${a.date} ${a.time || "00:00"}`.localeCompare(`${b.date} ${b.time || "00:00"}`));
+    }
+
+    function renderCalendarModule() {
+      renderPinnedEventsBar();
+      renderCalendarMonthGrid();
+      renderSelectedDateSchedule();
+      renderUpcomingRemindersPanel();
+    }
+
+    function renderPinnedEventsBar() {
+      const bar = document.getElementById("pinnedEventsBar");
+      const label = document.getElementById("pinnedEventsCountLabel");
+      if (!bar) return;
+
+      const pinned = getSortedPinnedEvents();
+      if (label) label.textContent = `${pinned.length} PINNED`;
+
+      if (pinned.length === 0) {
+        bar.innerHTML = `<div class="col-span-full text-xs text-slate-500 py-2">尚未釘選任何行程。可在右側行程明細或插入視窗勾選「釘選為重點里程碑」。</div>`;
+        return;
+      }
+
+      bar.innerHTML = pinned
+        .map(
+          (ev) => `
+          <div class="p-3 rounded-lg border border-amber-300 bg-amber-50/50 flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 font-mono-tabular text-[11px] font-semibold text-amber-900">
+                <span>${escapeHtml(ev.date)}</span>
+                <span>·</span>
+                <span>${escapeHtml(ev.time || "全天")}</span>
+              </div>
+              <div class="text-xs sm:text-sm font-bold text-slate-900 mt-0.5 truncate">${escapeHtml(ev.title)}</div>
+              <div class="text-[11px] text-slate-600 mt-0.5 truncate">${escapeHtml(getOwnerLabel(ev.owner))}</div>
+            </div>
+            <button
+              type="button"
+              onclick="window.togglePinEvent('${ev.id}')"
+              class="shrink-0 px-2 py-1 rounded border border-amber-300 bg-white hover:bg-amber-100 text-[11px] font-medium text-amber-900"
+              title="取消釘選"
+            >
+              取消釘選
+            </button>
+          </div>
+        `
+        )
+        .join("");
+    }
+
+    function renderCalendarMonthGrid() {
+      const year = state.calendarYear;
+      const month = state.calendarMonth;
+      document.getElementById("calendarMonthLabel").textContent = `${year}年 ${String(month + 1).padStart(2, "0")}月`;
+
+      const firstDay = new Date(year, month, 1);
+      const startWeekday = firstDay.getDay(); // 0 (Sun) ~ 6 (Sat)
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+      const grid = document.getElementById("calendarGrid");
+      const cells = [];
+
+      for (let i = 0; i < startWeekday; i++) {
+        cells.push(`<div class="min-h-[82px] rounded-lg bg-slate-50/60 border border-slate-100"></div>`);
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const dateKey = `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+        const dayEvents = state.events.filter((e) => e.date === dateKey);
+        const isSelected = dateKey === state.selectedCalendarDate;
+        const isToday = dateKey === todayStr;
+        const hasPinned = dayEvents.some((e) => e.pinned);
+
+        cells.push(`
+          <button
+            type="button"
+            onclick="window.selectCalendarDate('${dateKey}')"
+            class="min-h-[82px] rounded-lg p-1.5 text-left border transition-all flex flex-col justify-between ${
+              isSelected
+                ? "border-slate-900 bg-slate-900 text-white"
+                : "border-slate-200/80 bg-white hover:border-slate-400 text-slate-900"
+            }"
+          >
+            <div class="flex items-center justify-between w-full">
+              <span class="font-mono-tabular text-xs font-semibold ${
+                isToday ? (isSelected ? "text-sky-300" : "text-sky-700 underline") : ""
+              }">${day}</span>
+              ${
+                hasPinned
+                  ? `<span class="font-mono-tabular text-[9px] px-1 rounded ${
+                      isSelected ? "bg-amber-400 text-slate-950 font-bold" : "bg-amber-100 text-amber-900"
+                    }">PIN</span>`
+                  : ""
+              }
+            </div>
+
+            <div class="w-full space-y-0.5 mt-1 overflow-hidden">
+              ${dayEvents
+                .slice(0, 2)
+                .map(
+                  (ev) => `
+                  <div class="text-[10px] truncate px-1 py-0.5 rounded ${
+                    isSelected
+                      ? "bg-slate-800 text-slate-100"
+                      : ev.pinned
+                      ? "bg-amber-50 text-amber-950 border border-amber-200/80 font-medium"
+                      : "bg-slate-100 text-slate-700"
+                  }">
+                    ${ev.time ? `<span class="font-mono-tabular">${escapeHtml(ev.time.slice(0, 5))}</span> ` : ""}${escapeHtml(ev.title)}
+                  </div>
+                `
+                )
+                .join("")}
+              ${
+                dayEvents.length > 2
+                  ? `<div class="font-mono-tabular text-[10px] ${
+                      isSelected ? "text-slate-400" : "text-slate-500"
+                    }">+${dayEvents.length - 2} more</div>`
+                  : ""
+              }
+            </div>
+          </button>
+        `);
+      }
+
+      grid.innerHTML = cells.join("");
+    }
+
+    function renderSelectedDateSchedule() {
+      const dateKey = state.selectedCalendarDate || todayStr;
+      document.getElementById("selectedDateHeading").textContent = `${dateKey} 行程明細`;
+
+      const list = state.events
+        .filter((e) => e.date === dateKey)
+        .sort((a, b) => (a.time || "00:00").localeCompare(b.time || "00:00"));
+
+      const container = document.getElementById("selectedDateEventsList");
+      if (list.length === 0) {
+        container.innerHTML = `<div class="text-xs text-slate-500 py-6 text-center">此日期尚無排定行程</div>`;
+        return;
+      }
+
+      container.innerHTML = list
+        .map((ev) => {
+          const remLabel = formatReminderOffset(ev.reminderMinutes);
+          return `
+            <div class="p-3 rounded-lg border ${
+              ev.pinned ? "border-amber-300 bg-amber-50/40" : "border-slate-200 bg-slate-50/60"
+            } space-y-1.5">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="font-mono-tabular text-xs font-semibold text-slate-900">${escapeHtml(ev.time || "全天")}</span>
+                    ${
+                      ev.pinned
+                        ? `<span class="font-mono-tabular text-[10px] px-1.5 py-0.5 rounded bg-amber-200/80 text-amber-950 font-semibold">已釘選</span>`
+                        : ""
+                    }
+                    <span class="font-mono-tabular text-[10px] px-1.5 py-0.5 rounded bg-white border border-slate-200 text-slate-600">
+                      ${escapeHtml(remLabel)}
+                    </span>
+                  </div>
+                  <div class="text-sm font-bold text-slate-900 mt-1">${escapeHtml(ev.title)}</div>
+                </div>
+                <div class="flex items-center gap-1 shrink-0">
+                  <button
+                    type="button"
+                    onclick="window.togglePinEvent('${ev.id}')"
+                    class="px-2 py-1 rounded border border-slate-300 bg-white hover:bg-slate-100 text-[11px] font-medium text-slate-700"
+                  >
+                    ${ev.pinned ? "取消釘選" : "釘選"}
+                  </button>
+                  <button
+                    type="button"
+                    onclick="window.openEventModal(null, '${ev.id}')"
+                    class="px-2 py-1 rounded border border-slate-300 bg-white hover:bg-slate-100 text-[11px] font-medium text-slate-700"
+                  >
+                    編輯
+                  </button>
+                  <button
+                    type="button"
+                    onclick="window.deleteCalendarEvent('${ev.id}')"
+                    class="px-2 py-1 rounded border border-rose-200 bg-white hover:bg-rose-50 text-[11px] font-medium text-rose-700"
+                  >
+                    刪除
+                  </button>
+                </div>
+              </div>
+              <div class="text-xs text-slate-600">負責：${escapeHtml(getOwnerLabel(ev.owner))}</div>
+              ${ev.notes ? `<p class="text-xs text-slate-600 whitespace-pre-wrap pt-1 border-t border-slate-200/60">${escapeHtml(ev.notes)}</p>` : ""}
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    function renderUpcomingRemindersPanel() {
+      const container = document.getElementById("upcomingRemindersList");
+      const badge = document.getElementById("upcomingRemindersCount");
+      if (!container) return;
+
+      const items = state.events
+        .filter((ev) => Number(ev.reminderMinutes) >= 0)
+        .map((ev) => {
+          const triggerTs = computeReminderTriggerTs(ev);
+          return { ev, triggerTs };
+        })
+        .filter((x) => x.triggerTs !== null)
+        .sort((a, b) => a.triggerTs - b.triggerTs);
+
+      if (badge) badge.textContent = items.length;
+
+      if (items.length === 0) {
+        container.innerHTML = `<div class="text-xs text-slate-500 py-4 text-center">目前無啟用提醒的行程</div>`;
+        return;
+      }
+
+      container.innerHTML = items
+        .slice(0, 8)
+        .map(({ ev, triggerTs }) => {
+          const isPast = triggerTs <= Date.now();
+          return `
+            <div class="p-2.5 rounded-lg border border-slate-200 bg-slate-50/70 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-slate-900 truncate">${escapeHtml(ev.title)}</div>
+                <div class="font-mono-tabular text-[10px] text-slate-500 mt-0.5">
+                  行程 ${escapeHtml(ev.date)} ${escapeHtml(ev.time || "")} · 提醒 ${formatFullTime(triggerTs)}
+                </div>
+              </div>
+              <span class="font-mono-tabular text-[10px] px-2 py-0.5 rounded shrink-0 ${
+                isPast ? "bg-amber-100 text-amber-900 font-semibold" : "bg-slate-200/80 text-slate-700"
+              }">
+                ${isPast ? "已達提醒" : formatReminderOffset(ev.reminderMinutes)}
+              </span>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    function formatReminderOffset(mins) {
+      const n = Number(mins);
+      if (n < 0) return "不提醒";
+      if (n === 0) return "準時提醒";
+      if (n < 60) return `提前 ${n} 分鐘`;
+      if (n % 1440 === 0) return `提前 ${n / 1440} 天`;
+      if (n % 60 === 0) return `提前 ${n / 60} 小時`;
+      return `提前 ${n} 分鐘`;
+    }
+
+    function computeReminderTriggerTs(ev) {
+      if (!ev || !ev.date) return null;
+      const offsetMins = Number(ev.reminderMinutes ?? 60);
+      if (offsetMins < 0) return null;
+      const [y, m, d] = ev.date.split("-").map(Number);
+      const [hh, mm] = (ev.time || "09:00").split(":").map(Number);
+      const eventTs = new Date(y, (m || 1) - 1, d || 1, hh || 0, mm || 0, 0).getTime();
+      if (Number.isNaN(eventTs)) return null;
+      return eventTs - offsetMins * 60000;
+    }
+
+    function evaluateReminders() {
+      const now = Date.now();
+      const dueList = [];
+
+      state.events.forEach((ev) => {
+        const triggerTs = computeReminderTriggerTs(ev);
+        if (triggerTs === null) return;
+        const snoozeUntil = state.snoozedReminders[ev.id] || 0;
+        if (snoozeUntil > now) return;
+
+        const ackKey = `${ev.id}_${triggerTs}`;
+        if (state.acknowledgedReminders[ackKey]) return;
+
+        // 提醒時間已到，或 24 小時內即將觸發的重點行程
+        if (triggerTs <= now || triggerTs - now <= 24 * 3600 * 1000) {
+          dueList.push({ ev, triggerTs, isTriggered: triggerTs <= now });
+        }
+      });
+
+      const badge = document.getElementById("reminderBadgeCount");
+      if (badge) badge.textContent = dueList.length;
+
+      const triggeredNow = dueList.filter((d) => d.isTriggered);
+      const banner = document.getElementById("activeReminderBanner");
+      const bannerText = document.getElementById("activeReminderText");
+
+      if (triggeredNow.length > 0) {
+        const top = triggeredNow[0];
+        state.currentBannerEventId = top.ev.id;
+        banner.classList.remove("hidden");
+        bannerText.textContent = `【${top.ev.date} ${top.ev.time || ""}】${top.ev.title}（${getOwnerLabel(
+          top.ev.owner
+        )}）— 已達設定提醒時間`;
       } else {
-        loadSampleIdeas();
+        state.currentBannerEventId = null;
+        banner.classList.add("hidden");
+      }
+
+      renderReminderModalContent(dueList);
+    }
+
+    function renderReminderModalContent(dueList) {
+      const body = document.getElementById("reminderModalBody");
+      if (!body) return;
+      if (!dueList || dueList.length === 0) {
+        body.innerHTML = `<div class="text-xs text-slate-500 py-6 text-center">目前沒有待處理的提醒項目</div>`;
+        return;
+      }
+
+      body.innerHTML = dueList
+        .map(
+          ({ ev, triggerTs, isTriggered }) => `
+          <div class="p-3.5 rounded-lg border ${
+            isTriggered ? "border-amber-300 bg-amber-50/60" : "border-slate-200 bg-slate-50"
+          } space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-mono-tabular text-[11px] font-semibold ${
+                isTriggered ? "text-amber-900" : "text-slate-600"
+              }">
+                ${isTriggered ? "已觸發提醒" : "24 小時內即將提醒"} · ${escapeHtml(ev.date)} ${escapeHtml(ev.time || "")}
+              </span>
+              ${
+                ev.pinned
+                  ? `<span class="font-mono-tabular text-[10px] px-1.5 py-0.5 rounded bg-amber-200 text-amber-950 font-semibold">PINNED</span>`
+                  : ""
+              }
+            </div>
+            <div class="text-sm font-bold text-slate-900">${escapeHtml(ev.title)}</div>
+            <div class="text-xs text-slate-600">負責人：${escapeHtml(getOwnerLabel(ev.owner))}</div>
+            <div class="flex items-center justify-end gap-2 pt-1">
+              <button
+                type="button"
+                onclick="window.snoozeEventReminder('${ev.id}', 15)"
+                class="px-2.5 py-1 rounded border border-slate-300 bg-white hover:bg-slate-100 text-xs text-slate-700"
+              >
+                延後 15 分鐘
+              </button>
+              <button
+                type="button"
+                onclick="window.ackEventReminder('${ev.id}', ${triggerTs})"
+                class="px-2.5 py-1 rounded bg-slate-900 hover:bg-slate-800 text-xs font-semibold text-white"
+              >
+                標記已知悉
+              </button>
+            </div>
+          </div>
+        `
+        )
+        .join("");
+    }
+
+    window.snoozeCurrentReminder = function () {
+      if (!state.currentBannerEventId) return;
+      window.snoozeEventReminder(state.currentBannerEventId, 15);
+    };
+
+    window.acknowledgeCurrentReminder = function () {
+      if (!state.currentBannerEventId) return;
+      const ev = state.events.find((e) => e.id === state.currentBannerEventId);
+      if (!ev) return;
+      const triggerTs = computeReminderTriggerTs(ev);
+      if (triggerTs !== null) {
+        window.ackEventReminder(ev.id, triggerTs);
       }
     };
 
-    window.loadSampleIdeas = async function() {
-      const sampleNames = {
-        1: '小明 (企劃)', 2: '阿華 (前端)', 3: '思妤 (設計)',
-        4: '冠宇 (後端)', 5: '佳穎 (AI)', 6: '柏翰 (硬體)', 7: '郁婷 (行銷)'
+    window.snoozeEventReminder = function (eventId, minutes) {
+      state.snoozedReminders[eventId] = Date.now() + minutes * 60000;
+      persistLocalState();
+      evaluateReminders();
+      showToast(`已延後提醒 ${minutes} 分鐘`);
+    };
+
+    window.ackEventReminder = function (eventId, triggerTs) {
+      state.acknowledgedReminders[`${eventId}_${triggerTs}`] = true;
+      persistLocalState();
+      evaluateReminders();
+      showToast("已標記提醒為已知悉");
+    };
+
+    window.openReminderModal = function () {
+      evaluateReminders();
+      const modal = document.getElementById("reminderModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    };
+
+    window.closeReminderModal = function () {
+      const modal = document.getElementById("reminderModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    };
+
+    window.requestBrowserNotificationPermission = async function () {
+      if (!("Notification" in window)) {
+        showToast("此瀏覽器不支援桌面通知", "error");
+        return;
+      }
+      const perm = await Notification.requestPermission();
+      if (perm === "granted") {
+        showToast("已啟用瀏覽器桌面通知", "success");
+      } else {
+        showToast("未授予通知權限，仍會顯示站內提醒", "info");
+      }
+    };
+
+    window.changeCalendarMonth = function (delta) {
+      const next = new Date(state.calendarYear, state.calendarMonth + delta, 1);
+      state.calendarYear = next.getFullYear();
+      state.calendarMonth = next.getMonth();
+      renderCalendarMonthGrid();
+    };
+
+    window.jumpCalendarToday = function () {
+      const now = new Date();
+      state.calendarYear = now.getFullYear();
+      state.calendarMonth = now.getMonth();
+      state.selectedCalendarDate = formatDateKey(now);
+      renderCalendarModule();
+    };
+
+    window.selectCalendarDate = function (dateKey) {
+      state.selectedCalendarDate = dateKey;
+      renderCalendarMonthGrid();
+      renderSelectedDateSchedule();
+    };
+
+    window.openEventModal = function (presetDate = null, editEventId = null) {
+      const modal = document.getElementById("eventModal");
+      document.getElementById("eventEditId").value = editEventId || "";
+
+      if (editEventId) {
+        const ev = state.events.find((e) => e.id === editEventId);
+        if (!ev) return;
+        document.getElementById("eventModalTitle").textContent = "編輯行程與提醒";
+        document.getElementById("eventTitleInput").value = ev.title || "";
+        document.getElementById("eventDateInput").value = ev.date || todayStr;
+        document.getElementById("eventTimeInput").value = ev.time || "14:00";
+        document.getElementById("eventOwnerSelect").value = ev.owner || "TEAM";
+        document.getElementById("eventReminderSelect").value = String(ev.reminderMinutes ?? 60);
+        document.getElementById("eventPinnedInput").checked = Boolean(ev.pinned);
+        document.getElementById("eventNotesInput").value = ev.notes || "";
+      } else {
+        document.getElementById("eventModalTitle").textContent = "插入里程碑 / 團隊行程";
+        document.getElementById("eventTitleInput").value = "";
+        document.getElementById("eventDateInput").value = presetDate || state.selectedCalendarDate || todayStr;
+        document.getElementById("eventTimeInput").value = "14:00";
+        document.getElementById("eventOwnerSelect").value = "TEAM";
+        document.getElementById("eventReminderSelect").value = "60";
+        document.getElementById("eventPinnedInput").checked = false;
+        document.getElementById("eventNotesInput").value = "";
+      }
+
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      setTimeout(() => document.getElementById("eventTitleInput").focus(), 40);
+    };
+
+    window.closeEventModal = function () {
+      const modal = document.getElementById("eventModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    };
+
+    window.handleSaveEvent = async function (e) {
+      e.preventDefault();
+      const editId = document.getElementById("eventEditId").value;
+      const title = document.getElementById("eventTitleInput").value.trim();
+      const date = document.getElementById("eventDateInput").value;
+      const time = document.getElementById("eventTimeInput").value || "09:00";
+      const owner = document.getElementById("eventOwnerSelect").value || "TEAM";
+      const reminderMinutes = Number(document.getElementById("eventReminderSelect").value);
+      const pinned = document.getElementById("eventPinnedInput").checked;
+      const notes = document.getElementById("eventNotesInput").value.trim();
+
+      if (!title || !date) return;
+
+      // 清除舊的知悉與延後狀態，讓更新後的提醒重新生效
+      delete state.snoozedReminders[editId || ""];
+
+      if (editId) {
+        const updatedFields = { title, date, time, owner, reminderMinutes, pinned, notes };
+        if (isCloudEnabled && currentUser && db) {
+          await updateDoc(doc(db, "artifacts", appId, "public", "data", "events", editId), updatedFields);
+        } else {
+          state.events = state.events.map((ev) => (ev.id === editId ? { ...ev, ...updatedFields } : ev));
+          persistLocalState();
+        }
+        showToast("已更新行程設定", "success");
+      } else {
+        const newEvent = {
+          id: "evt_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+          title,
+          date,
+          time,
+          owner,
+          reminderMinutes,
+          pinned,
+          notes,
+          createdAt: Date.now(),
+        };
+        if (isCloudEnabled && currentUser && db) {
+          await addDoc(collection(db, "artifacts", appId, "public", "data", "events"), newEvent);
+        } else {
+          state.events.push(newEvent);
+          persistLocalState();
+        }
+        showToast("已插入新行程至行事曆", "success");
+      }
+
+      state.selectedCalendarDate = date;
+      const [y, m] = date.split("-").map(Number);
+      state.calendarYear = y;
+      state.calendarMonth = (m || 1) - 1;
+
+      window.closeEventModal();
+      renderCalendarModule();
+      renderHeaderAndDrawerStats();
+      evaluateReminders();
+    };
+
+    window.togglePinEvent = async function (eventId) {
+      const target = state.events.find((e) => e.id === eventId);
+      if (!target) return;
+      const nextPinned = !target.pinned;
+
+      if (isCloudEnabled && currentUser && db) {
+        await updateDoc(doc(db, "artifacts", appId, "public", "data", "events", eventId), { pinned: nextPinned });
+      } else {
+        target.pinned = nextPinned;
+        persistLocalState();
+        renderCalendarModule();
+        renderHeaderAndDrawerStats();
+      }
+      showToast(nextPinned ? "已釘選為重點行程" : "已取消釘選");
+    };
+
+    window.deleteCalendarEvent = async function (eventId) {
+      if (isCloudEnabled && currentUser && db) {
+        await deleteDoc(doc(db, "artifacts", appId, "public", "data", "events", eventId));
+      } else {
+        state.events = state.events.filter((e) => e.id !== eventId);
+        persistLocalState();
+        renderCalendarModule();
+        renderHeaderAndDrawerStats();
+        evaluateReminders();
+      }
+      showToast("已刪除行程");
+    };
+
+    // ======================================================
+    // 模組 04：時程規劃待辦清單（預計完成日期與時間）
+    // ======================================================
+    window.handleCreateTodo = function (e) {
+      e.preventDefault();
+      const title = document.getElementById("todoTitleInput").value.trim();
+      const dueDate = document.getElementById("todoDueDateInput").value;
+      const dueTime = document.getElementById("todoDueTimeInput").value || "18:00";
+      const owner = document.getElementById("todoOwnerSelect").value || "TEAM";
+      const priority = document.getElementById("todoPrioritySelect").value || "medium";
+      const estimate = document.getElementById("todoEstimateInput").value.trim();
+
+      if (!title || !dueDate) return;
+
+      const newTodo = {
+        id: "todo_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        title,
+        dueDate,
+        dueTime,
+        owner,
+        priority,
+        estimate,
+        completed: false,
+        createdAt: Date.now(),
       };
-      const samples = [
-        { memberId: 1, tag: '🎯 解決痛點', text: '大學生每天都在煩惱校園附近要吃什麼，而且常常錯過即期友善食光的優惠。' },
-        { memberId: 2, tag: '⚙️ 技術工具', text: '我們可以用 PWA 網頁搭配地圖定位，免下載 App 就能直接查看附近剩食地圖！' },
-        { memberId: 3, tag: '🎨 呈現方式', text: '介面可以做成「食物盲盒扭蛋機」的感覺，搭配可愛的插畫角色，減少對即期品的刻板印象。' },
-        { memberId: 4, tag: '💡 核心靈感', text: '可以設計「校園揪團共食」功能，讓大家湊單分攤外送費或一起去領取大份量惜食盒。' },
-        { memberId: 5, tag: '⚙️ 技術工具', text: '加入 AI 拍照辨識冰箱剩餘食材，自動推薦 3 道 15 分鐘內能完成的宿舍電鍋料理！' },
-        { memberId: 6, tag: '💡 核心靈感', text: '如果能跟學校餐廳合作，在取餐櫃加上簡單的溫控感測器與 QR Code 智慧鎖，半夜也能領取。' },
-        { memberId: 7, tag: '🎯 解決痛點', text: '可以結合碳足跡計算器，每次拯救一份食物就累積「減碳點數」，兌換校園咖啡折價券！' }
+
+      addTodoItem(newTodo);
+      document.getElementById("todoTitleInput").value = "";
+      document.getElementById("todoEstimateInput").value = "";
+      showToast("已新增時程規劃待辦", "success");
+    };
+
+    async function addTodoItem(todoObj) {
+      if (isCloudEnabled && currentUser && db) {
+        await addDoc(collection(db, "artifacts", appId, "public", "data", "todos"), todoObj);
+      } else {
+        state.todos.push(todoObj);
+        persistLocalState();
+        renderTodosView();
+        renderHeaderAndDrawerStats();
+      }
+    }
+
+    window.toggleTodoComplete = async function (todoId) {
+      const todo = state.todos.find((t) => t.id === todoId);
+      if (!todo) return;
+      const nextVal = !todo.completed;
+      if (isCloudEnabled && currentUser && db) {
+        await updateDoc(doc(db, "artifacts", appId, "public", "data", "todos", todoId), { completed: nextVal });
+      } else {
+        todo.completed = nextVal;
+        persistLocalState();
+        renderTodosView();
+        renderHeaderAndDrawerStats();
+      }
+    };
+
+    window.deleteTodoItem = async function (todoId) {
+      if (isCloudEnabled && currentUser && db) {
+        await deleteDoc(doc(db, "artifacts", appId, "public", "data", "todos", todoId));
+      } else {
+        state.todos = state.todos.filter((t) => t.id !== todoId);
+        persistLocalState();
+        renderTodosView();
+        renderHeaderAndDrawerStats();
+      }
+    };
+
+    function classifyTodoScheduleBucket(todo) {
+      if (todo.completed) return "completed";
+      const endOfWeekKey = addDaysToDateKey(todayStr, 7);
+      if (todo.dueDate < todayStr) return "overdue";
+      if (todo.dueDate === todayStr) return "today";
+      if (todo.dueDate <= endOfWeekKey) return "this_week";
+      return "later";
+    }
+
+    function renderTodosView() {
+      const container = document.getElementById("todoTimelineGroups");
+      if (!container) return;
+
+      const ownerFilter = document.getElementById("todoOwnerFilter")?.value || "all";
+      const statusFilter = document.getElementById("todoStatusFilter")?.value || "all";
+
+      const allCount = state.todos.length;
+      const doneCount = state.todos.filter((t) => t.completed).length;
+      const pct = allCount > 0 ? Math.round((doneCount / allCount) * 100) : 0;
+
+      const summaryEl = document.getElementById("todoProgressSummary");
+      const barEl = document.getElementById("todoProgressBar");
+      if (summaryEl) summaryEl.textContent = `${doneCount} / ${allCount} (${pct}%)`;
+      if (barEl) barEl.style.width = `${pct}%`;
+
+      const filtered = state.todos
+        .filter((t) => {
+          if (ownerFilter !== "all" && String(t.owner || "TEAM") !== ownerFilter) return false;
+          if (statusFilter === "pending" && t.completed) return false;
+          if (statusFilter === "completed" && !t.completed) return false;
+          return true;
+        })
+        .sort((a, b) => `${a.dueDate} ${a.dueTime || "23:59"}`.localeCompare(`${b.dueDate} ${b.dueTime || "23:59"}`));
+
+      const buckets = [
+        { key: "overdue", title: "已逾期需重排（預計完成日已過）", badgeClass: "bg-rose-100 text-rose-900 border-rose-200" },
+        { key: "today", title: "今日預計完成", badgeClass: "bg-sky-100 text-sky-900 border-sky-200" },
+        { key: "this_week", title: "未來 7 天預計完成", badgeClass: "bg-slate-200 text-slate-900 border-slate-300" },
+        { key: "later", title: "後續排程", badgeClass: "bg-slate-100 text-slate-700 border-slate-200" },
+        { key: "completed", title: "已完成", badgeClass: "bg-emerald-100 text-emerald-900 border-emerald-200" },
+      ];
+
+      const groupedHtml = buckets
+        .map((b) => {
+          const items = filtered.filter((t) => classifyTodoScheduleBucket(t) === b.key);
+          if (items.length === 0) return "";
+          return `
+            <div class="bg-white rounded-xl border border-slate-200 p-4 space-y-2.5">
+              <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-100">
+                <div class="flex items-center gap-2">
+                  <span class="font-mono-tabular text-[10px] font-semibold px-2 py-0.5 rounded border ${b.badgeClass}">
+                    ${items.length}
+                  </span>
+                  <h4 class="text-xs sm:text-sm font-bold text-slate-900">${b.title}</h4>
+                </div>
+              </div>
+              <div class="space-y-2">
+                ${items.map((t) => renderTodoRow(t)).join("")}
+              </div>
+            </div>
+          `;
+        })
+        .filter(Boolean)
+        .join("");
+
+      container.innerHTML =
+        groupedHtml ||
+        `<div class="bg-white rounded-xl border border-dashed border-slate-300 p-8 text-center text-xs sm:text-sm text-slate-500">
+          目前沒有符合條件的時程待辦事項。可在左側表單建立預計完成時間，或點擊頂部「載入範例」。
+        </div>`;
+    }
+
+    function renderTodoRow(todo) {
+      const priorityMap = {
+        high: { label: "P1 高", cls: "bg-rose-50 text-rose-800 border-rose-200" },
+        medium: { label: "P2 中", cls: "bg-amber-50 text-amber-900 border-amber-200" },
+        low: { label: "P3 一般", cls: "bg-slate-100 text-slate-700 border-slate-200" },
+      };
+      const pr = priorityMap[todo.priority] || priorityMap.medium;
+
+      return `
+        <div class="p-3 rounded-lg border border-slate-200/90 bg-slate-50/50 flex items-start justify-between gap-3">
+          <div class="flex items-start gap-2.5 min-w-0">
+            <input
+              type="checkbox"
+              ${todo.completed ? "checked" : ""}
+              onchange="window.toggleTodoComplete('${todo.id}')"
+              class="mt-1 w-4 h-4 accent-slate-900 cursor-pointer shrink-0"
+            />
+            <div class="min-w-0">
+              <div class="text-xs sm:text-sm font-semibold ${
+                todo.completed ? "line-through text-slate-400" : "text-slate-900"
+              } break-words">
+                ${escapeHtml(todo.title)}
+              </div>
+              <div class="flex items-center gap-2 flex-wrap mt-1 text-[11px] text-slate-600">
+                <span class="font-mono-tabular px-2 py-0.5 rounded bg-white border border-slate-200 text-slate-800 font-medium">
+                  預計完成：${escapeHtml(todo.dueDate)} ${escapeHtml(todo.dueTime || "")}
+                </span>
+                <span class="font-mono-tabular px-1.5 py-0.5 rounded border ${pr.cls}">
+                  ${pr.label}
+                </span>
+                <span>負責：${escapeHtml(getOwnerLabel(todo.owner))}</span>
+                ${todo.estimate ? `<span class="text-slate-500">· ${escapeHtml(todo.estimate)}</span>` : ""}
+              </div>
+            </div>
+          </div>
+          <button
+            type="button"
+            onclick="window.deleteTodoItem('${todo.id}')"
+            class="shrink-0 p-1.5 rounded text-slate-400 hover:text-rose-700 hover:bg-rose-50 transition-colors"
+            title="刪除待辦"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+            </svg>
+          </button>
+        </div>
+      `;
+    }
+
+    // ======================================================
+    // 範例資料、匯出 Markdown、重設與公用工具
+    // ======================================================
+    window.confirmLoadSamples = function () {
+      openConfirmModal(
+        "載入完整範例資料",
+        "這會補充 7 位成員的範例洞察、重點釘選里程碑行程與時程規劃待辦事項，確定要載入嗎？",
+        () => window.loadSampleData()
+      );
+    };
+
+    window.loadSampleData = function () {
+      const sampleNames = {
+        1: "陳建宏 · 策略企劃",
+        2: "林佳蓉 · 前端架構",
+        3: "張瑋倫 · 介面系統",
+        4: "黃子豪 · 系統後端",
+        5: "吳思穎 · 模型與數據",
+        6: "蔡柏宇 · 整合與驗證",
+        7: "許雅婷 · 商業與簡報",
+      };
+
+      const sampleIdeas = [
+        { id: "s_idea_1", memberId: 1, tag: "痛點洞察", text: "跨部門營運決策常分散在多份試算表與通訊群組，缺乏統一的里程碑與風險視圖。", createdAt: Date.now() - 60000 * 14 },
+        { id: "s_idea_2", memberId: 2, tag: "技術架構", text: "採用單頁式響應式工作台架構，確保桌面簡報與行動端檢視皆維持一致資訊層級。", createdAt: Date.now() - 60000 * 12 },
+        { id: "s_idea_3", memberId: 3, tag: "產品呈現", text: "以高對比中性灰階與等寬編號建立清晰視覺節律，降低長期協作時的視覺疲勞。", createdAt: Date.now() - 60000 * 10 },
+        { id: "s_idea_4", memberId: 4, tag: "技術架構", text: "建立結構化資料模型與即時同步機制，確保多人編輯時狀態一致且可追溯。", createdAt: Date.now() - 60000 * 8 },
+        { id: "s_idea_5", memberId: 5, tag: "核心論點", text: "將零散研究筆記依維度歸類並交叉比對，快速萃取可驗證的假設與關鍵指標。", createdAt: Date.now() - 60000 * 6 },
+        { id: "s_idea_6", memberId: 6, tag: "痛點洞察", text: "排程與待辦若缺少明確預計完成時點與提醒，容易在里程碑前夕發生瓶頸。", createdAt: Date.now() - 60000 * 4 },
+        { id: "s_idea_7", memberId: 7, tag: "補充備忘", text: "每週固定輸出結構化戰略紀要，作為指導審查與利害關係人對齊的單一事實來源。", createdAt: Date.now() - 60000 * 2 },
+      ];
+
+      const sampleEvents = [
+        {
+          id: "s_evt_1",
+          title: "專題戰略方向與範圍定案會議",
+          date: todayStr,
+          time: "16:00",
+          owner: "TEAM",
+          reminderMinutes: 60,
+          pinned: true,
+          notes: "確認 7 節點分工邊界與首版交付範圍",
+          createdAt: Date.now(),
+        },
+        {
+          id: "s_evt_2",
+          title: "期中系統原型與資料流審查",
+          date: addDaysToDateKey(todayStr, 4),
+          time: "10:30",
+          owner: "4",
+          reminderMinutes: 1440,
+          pinned: true,
+          notes: "準備端到端操作流程與效能基準測試",
+          createdAt: Date.now(),
+        },
+        {
+          id: "s_evt_3",
+          title: "跨模組整合測試與回饋收斂",
+          date: addDaysToDateKey(todayStr, 9),
+          time: "15:00",
+          owner: "6",
+          reminderMinutes: 60,
+          pinned: false,
+          notes: "彙整缺陷清單並排定修正優先序",
+          createdAt: Date.now(),
+        },
+      ];
+
+      const sampleTodos = [
+        {
+          id: "s_todo_1",
+          title: "完成 7 位成員核心洞察初稿與分類標記",
+          dueDate: todayStr,
+          dueTime: "18:00",
+          owner: "1",
+          priority: "high",
+          estimate: "預估 2 小時",
+          completed: false,
+          createdAt: Date.now(),
+        },
+        {
+          id: "s_todo_2",
+          title: "建立共用資料結構與本地／雲端同步驗證",
+          dueDate: addDaysToDateKey(todayStr, 2),
+          dueTime: "17:30",
+          owner: "4",
+          priority: "high",
+          estimate: "預估 5 小時",
+          completed: false,
+          createdAt: Date.now(),
+        },
+        {
+          id: "s_todo_3",
+          title: "完成期中簡報架構與視覺版面規範",
+          dueDate: addDaysToDateKey(todayStr, 6),
+          dueTime: "12:00",
+          owner: "7",
+          priority: "medium",
+          estimate: "預估 3 小時",
+          completed: false,
+          createdAt: Date.now(),
+        },
+        {
+          id: "s_todo_4",
+          title: "建立專案初始化範本與工作區規範",
+          dueDate: addDaysToDateKey(todayStr, -1),
+          dueTime: "18:00",
+          owner: "2",
+          priority: "medium",
+          estimate: "已完成基礎建置",
+          completed: true,
+          createdAt: Date.now(),
+        },
       ];
 
       state.memberNames = { ...sampleNames };
+      const existingIdeaIds = new Set(state.ideas.map((i) => i.id));
+      sampleIdeas.forEach((i) => {
+        if (!existingIdeaIds.has(i.id)) state.ideas.push(i);
+      });
+
+      const existingEvtIds = new Set(state.events.map((e) => e.id));
+      sampleEvents.forEach((e) => {
+        if (!existingEvtIds.has(e.id)) state.events.push(e);
+      });
+
+      const existingTodoIds = new Set(state.todos.map((t) => t.id));
+      sampleTodos.forEach((t) => {
+        if (!existingTodoIds.has(t.id)) state.todos.push(t);
+      });
+
       updateMemberNamesInUI();
       saveWorkspaceSettings({ memberNames: state.memberNames });
-
-      for (const s of samples) {
-        await window.submitIdea(s.memberId, s.text);
-        // 稍微錯開時間戳
-        await new Promise(r => setTimeout(r, 40));
-      }
-      showToast('已成功載入 7 位組員的範例靈感！快去「整合發想中心」試試看吧', 'success');
+      renderAll();
+      evaluateReminders();
+      showToast("已載入完整示範資料", "success");
     };
 
-    window.exportToMarkdown = function() {
-      let md = `# ${state.projectTitle}\n\n`;
-      md += `> 匯出時間：${new Date().toLocaleString('zh-TW')}\n`;
-      md += `> 總計靈感數：${state.ideas.length} 則\n\n`;
+    window.exportToMarkdown = function () {
+      let md = `# ${state.projectTitle || "專題戰略紀要"}\n\n`;
+      md += `- 匯出時間：${new Date().toLocaleString("zh-TW")}\n`;
+      md += `- 洞察總數：${state.ideas.length} 則\n`;
+      md += `- 釘選里程碑：${state.events.filter((e) => e.pinned).length} 項\n`;
+      md += `- 待辦進度：${state.todos.filter((t) => t.completed).length} / ${state.todos.length} 已完成\n\n`;
 
       if (state.consensusNotes.trim()) {
-        md += `## 📌 團隊共識筆記\n\n${state.consensusNotes.trim()}\n\n---\n\n`;
+        md += `## 團隊共識備忘錄\n\n${state.consensusNotes.trim()}\n\n`;
       }
 
-      md += `## 💬 7 位組員靈感收集\n\n`;
-      MEMBER_THEMES.forEach(m => {
-        const mName = state.memberNames[m.id] || `組員 ${m.id}`;
-        const mIdeas = state.ideas.filter(i => Number(i.memberId) === m.id);
-        md += `### ${mName} (${mIdeas.length} 則)\n`;
-        if (mIdeas.length === 0) {
-          md += `- （尚無靈感）\n`;
+      md += `## 已釘選與行事曆行程\n\n`;
+      if (state.events.length === 0) {
+        md += `- （無行程）\n\n`;
+      } else {
+        [...state.events]
+          .sort((a, b) => `${a.date} ${a.time || ""}`.localeCompare(`${b.date} ${b.time || ""}`))
+          .forEach((ev) => {
+            md += `- ${ev.pinned ? "[PINNED] " : ""}**${ev.date} ${ev.time || ""}** — ${ev.title}（${getOwnerLabel(
+              ev.owner
+            )}，${formatReminderOffset(ev.reminderMinutes)}）\n`;
+          });
+        md += `\n`;
+      }
+
+      md += `## 時程規劃待辦清單\n\n`;
+      if (state.todos.length === 0) {
+        md += `- （無待辦）\n\n`;
+      } else {
+        state.todos.forEach((t) => {
+          md += `- [${t.completed ? "x" : " "}] **${t.title}**（預計完成：${t.dueDate} ${
+            t.dueTime || ""
+          }｜負責人：${getOwnerLabel(t.owner)}）\n`;
+        });
+        md += `\n`;
+      }
+
+      md += `## 7 節點靈感矩陣\n\n`;
+      MEMBER_NODES.forEach((m) => {
+        const mName = state.memberNames[m.id] || m.defaultName;
+        const list = state.ideas.filter((i) => Number(i.memberId) === m.id);
+        md += `### ${m.code} · ${mName} (${list.length})\n`;
+        if (list.length === 0) {
+          md += `- （尚無紀錄）\n`;
         } else {
-          mIdeas.forEach(i => {
-            md += `- **[${i.tag}]** ${i.text.replace(/\n/g, ' ')} _(${formatTime(i.createdAt)})_\n`;
+          list.forEach((i) => {
+            md += `- [${i.tag || "核心論點"}] ${i.text.replace(/\n/g, " ")} (${formatTime(i.createdAt)})\n`;
           });
         }
         md += `\n`;
       });
 
       if (state.syntheses.length > 0) {
-        md += `---\n\n## ✨ AI 整合發想紀錄\n\n`;
+        md += `## 整合分析歷史紀錄\n\n`;
         state.syntheses.forEach((s, idx) => {
-          md += `### 紀錄 ${idx + 1}：${s.modeLabel} (${formatFullTime(s.createdAt)})${s.pinned ? ' [📌 已釘選]' : ''}\n`;
-          if (s.customPrompt) md += `> 補充條件：${s.customPrompt}\n\n`;
-          md += `${s.content}\n\n---\n\n`;
+          md += `### ${idx + 1}. ${s.modeLabel}${s.pinned ? " [PINNED]" : ""}\n\n${s.content}\n\n`;
         });
       }
 
-      const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+      const blob = new Blob([md], { type: "text/markdown;charset=utf-8" });
       const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
+      const a = document.createElement("a");
       a.href = url;
-      a.download = `${state.projectTitle || '專題靈感紀錄'}.md`;
+      a.download = `${state.projectTitle || "專題戰略紀要"}.md`;
       document.body.appendChild(a);
       a.click();
-      document.body.removeChild(a);
+      a.remove();
       URL.revokeObjectURL(url);
-      showToast('已匯出 Markdown 紀錄檔！', 'success');
+      showToast("已匯出戰略紀要 Markdown", "success");
     };
 
-    // ==========================================
-    // 10. 頁籤切換與基礎事件綁定
-    // ==========================================
-    window.switchTab = function(tab) {
-      state.activeTab = tab;
-      const wallView = document.getElementById('wallView');
-      const hubView = document.getElementById('hubView');
-      const tabWallBtn = document.getElementById('tabWallBtn');
-      const tabHubBtn = document.getElementById('tabHubBtn');
-
-      if (tab === 'wall') {
-        wallView.classList.remove('hidden');
-        hubView.classList.add('hidden');
-        tabWallBtn.className = 'px-3.5 py-1.5 rounded-lg text-sm font-semibold transition-all bg-white text-indigo-700 shadow-sm flex items-center gap-1.5';
-        tabHubBtn.className = 'px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all text-slate-600 hover:text-slate-900 flex items-center gap-1.5';
-      } else {
-        wallView.classList.add('hidden');
-        hubView.classList.remove('hidden');
-        tabHubBtn.className = 'px-3.5 py-1.5 rounded-lg text-sm font-semibold transition-all bg-white text-indigo-700 shadow-sm flex items-center gap-1.5';
-        tabWallBtn.className = 'px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all text-slate-600 hover:text-slate-900 flex items-center gap-1.5';
-        renderHubOverview();
-        renderSynthesisHistory();
-      }
+    window.confirmResetAll = function () {
+      openConfirmModal(
+        "重設工作區資料",
+        "這會清除目前本機儲存的洞察、整合報告、行事曆行程與時程待辦，確定要重設嗎？",
+        () => {
+          localStorage.removeItem(STORAGE_KEY);
+          state.ideas = [];
+          state.syntheses = [];
+          state.events = [];
+          state.todos = [];
+          state.consensusNotes = "";
+          state.acknowledgedReminders = {};
+          state.snoozedReminders = {};
+          document.getElementById("consensusTextarea").value = "";
+          window.closeDrawer();
+          renderAll();
+          evaluateReminders();
+          showToast("已重設工作區資料", "success");
+        }
+      );
     };
 
     function bindStaticEvents() {
-      // 專題標題同步
-      const titleInput = document.getElementById('projectTitleInput');
-      titleInput.addEventListener('input', (e) => {
+      document.getElementById("hamburgerBtn").addEventListener("click", () => {
+        const panel = document.getElementById("sideDrawer");
+        const isClosed = panel.classList.contains("-translate-x-full");
+        if (isClosed) window.openDrawer();
+        else window.closeDrawer();
+      });
+
+      document.getElementById("projectTitleInput").addEventListener("input", (e) => {
         state.projectTitle = e.target.value;
+        renderHeaderAndDrawerStats();
         saveWorkspaceSettings({ projectTitle: state.projectTitle });
       });
 
-      // 團隊共識筆記同步
-      const consensusInput = document.getElementById('consensusTextarea');
-      consensusInput.addEventListener('input', (e) => {
+      document.getElementById("consensusTextarea").addEventListener("input", (e) => {
         state.consensusNotes = e.target.value;
-        const statusEl = document.getElementById('consensusSaveStatus');
-        if (statusEl) {
-          statusEl.textContent = '儲存中...';
-          statusEl.className = 'text-xs text-amber-600';
+        const badge = document.getElementById("consensusSaveStatus");
+        if (badge) {
+          badge.textContent = "SAVING...";
+          badge.className = "font-mono-tabular text-[11px] text-amber-800 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded";
         }
         saveWorkspaceSettings({ consensusNotes: state.consensusNotes });
       });
 
-      // Focus Modal Enter 送出
-      const modalInput = document.getElementById('focusModalInput');
-      modalInput.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' && !e.shiftKey) {
+      document.getElementById("focusModalInput").addEventListener("keydown", (e) => {
+        if (e.key === "Enter" && !e.shiftKey) {
           e.preventDefault();
           window.sendIdeaFromModal();
         }
       });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          window.closeDrawer();
+          window.closeEventModal();
+          window.closeReminderModal();
+          window.closeFocusModal();
+          window.closeConfirmModal();
+        }
+      });
     }
 
-    // ==========================================
-    // 11. 工具函式 (Toast, Confirm Modal, Markdown 解析)
-    // ==========================================
-    function updateSyncBadge(status) {
-      const badge = document.getElementById('syncStatusBadge');
-      if (status === 'connected') {
-        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200/80 shrink-0';
-        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>即時雲端同步中`;
-      } else if (status === 'local') {
-        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600 border border-slate-200 shrink-0';
-        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>單機模式`;
+    function updateSyncBadge(mode) {
+      const badge = document.getElementById("syncStatusBadge");
+      if (mode === "connected") {
+        badge.className =
+          "font-mono-tabular inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded text-[11px] font-medium bg-emerald-950/80 text-emerald-300 border border-emerald-700/70 shrink-0";
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>CLOUD SYNC`;
       } else {
-        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-rose-50 text-rose-700 border border-rose-200 shrink-0';
-        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>離線模式`;
+        badge.className =
+          "font-mono-tabular inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded text-[11px] font-medium bg-slate-900 text-slate-300 border border-slate-700 shrink-0";
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-sky-400"></span>LOCAL STORAGE`;
       }
     }
 
-    function showToast(message, type = 'info') {
-      const container = document.getElementById('toastContainer');
-      const toast = document.createElement('div');
-      const colors = type === 'success'
-        ? 'bg-emerald-600 text-white'
-        : type === 'error'
-        ? 'bg-rose-600 text-white'
-        : 'bg-slate-800 text-white';
-      toast.className = `${colors} px-4 py-2.5 rounded-xl shadow-lg text-sm font-medium pointer-events-auto transition-all duration-300 transform translate-y-2 opacity-0 max-w-xs sm:max-w-sm`;
+    function showToast(message, type = "info") {
+      const container = document.getElementById("toastContainer");
+      const toast = document.createElement("div");
+      const styleMap = {
+        success: "bg-slate-900 text-emerald-300 border border-emerald-700/70",
+        error: "bg-slate-900 text-rose-300 border border-rose-700/70",
+        info: "bg-slate-900 text-slate-100 border border-slate-700",
+      };
+      toast.className = `${
+        styleMap[type] || styleMap.info
+      } px-4 py-2.5 rounded-lg text-xs sm:text-sm font-medium pointer-events-auto transition-all duration-200 max-w-xs sm:max-w-sm`;
       toast.textContent = message;
       container.appendChild(toast);
 
-      requestAnimationFrame(() => {
-        toast.classList.remove('translate-y-2', 'opacity-0');
-      });
-
       setTimeout(() => {
-        toast.classList.add('opacity-0', 'translate-y-2');
-        setTimeout(() => toast.remove(), 300);
-      }, 3200);
+        toast.classList.add("opacity-0");
+        setTimeout(() => toast.remove(), 220);
+      }, 2800);
     }
 
-    let confirmCallback = null;
+    let confirmActionCallback = null;
     function openConfirmModal(title, message, onConfirm) {
-      document.getElementById('confirmModalTitle').textContent = title;
-      document.getElementById('confirmModalMessage').textContent = message;
-      confirmCallback = onConfirm;
-      const modal = document.getElementById('confirmModal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-      document.getElementById('confirmModalOkBtn').onclick = () => {
-        closeConfirmModal();
-        if (confirmCallback) confirmCallback();
+      document.getElementById("confirmModalTitle").textContent = title;
+      document.getElementById("confirmModalMessage").textContent = message;
+      confirmActionCallback = onConfirm;
+      const modal = document.getElementById("confirmModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      document.getElementById("confirmModalOkBtn").onclick = () => {
+        const cb = confirmActionCallback;
+        window.closeConfirmModal();
+        if (cb) cb();
       };
     }
 
-    window.closeConfirmModal = function() {
-      const modal = document.getElementById('confirmModal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-      confirmCallback = null;
+    window.closeConfirmModal = function () {
+      const modal = document.getElementById("confirmModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+      confirmActionCallback = null;
     };
 
     function escapeHtml(str) {
-      if (!str) return '';
+      if (!str) return "";
       return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#039;');
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
     }
 
     function formatTime(ts) {
-      if (!ts) return '';
-      const d = new Date(ts);
-      return d.toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit', hour12: false });
+      if (!ts) return "";
+      return new Date(ts).toLocaleTimeString("zh-TW", { hour: "2-digit", minute: "2-digit", hour12: false });
     }
 
     function formatFullTime(ts) {
-      if (!ts) return '';
-      const d = new Date(ts);
-      return d.toLocaleString('zh-TW', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false });
+      if (!ts) return "";
+      return new Date(ts).toLocaleString("zh-TW", {
+        month: "numeric",
+        day: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false,
+      });
     }
 
-    // 輕量級安全的 Markdown 轉 HTML 解析器 (用於呈現 AI 回覆)
     function parseSimpleMarkdown(mdText) {
-      if (!mdText) return '';
-      const lines = escapeHtml(mdText).split('\n');
-      let html = '';
+      if (!mdText) return "";
+      const lines = escapeHtml(mdText).split("\n");
+      let html = "";
       let inList = false;
 
       for (let i = 0; i < lines.length; i++) {
         let line = lines[i].trim();
+        line = line.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+        line = line.replace(
+          /`([^`]+)`/g,
+          '<code class="font-mono-tabular px-1 py-0.5 rounded bg-slate-100 text-slate-900 text-xs">$1</code>'
+        );
 
-        // 處理粗體與行內程式碼
-        line = line.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
-        line = line.replace(/`([^`]+)`/g, '<code class="px-1 py-0.5 rounded bg-slate-100 text-indigo-700 text-xs">$1</code>');
-
-        if (line.startsWith('### ')) {
-          if (inList) { html += '</ul>'; inList = false; }
+        if (line.startsWith("### ")) {
+          if (inList) {
+            html += "</ul>";
+            inList = false;
+          }
           html += `<h3>${line.slice(4)}</h3>`;
-        } else if (line.startsWith('## ')) {
-          if (inList) { html += '</ul>'; inList = false; }
+        } else if (line.startsWith("## ")) {
+          if (inList) {
+            html += "</ul>";
+            inList = false;
+          }
           html += `<h2>${line.slice(3)}</h2>`;
-        } else if (line.startsWith('# ')) {
-          if (inList) { html += '</ul>'; inList = false; }
+        } else if (line.startsWith("# ")) {
+          if (inList) {
+            html += "</ul>";
+            inList = false;
+          }
           html += `<h2>${line.slice(2)}</h2>`;
-        } else if (line.startsWith('- ') || line.startsWith('* ') || /^\d+\.\s/.test(line)) {
-          if (!inList) { html += '<ul>'; inList = true; }
-          const content = line.replace(/^(-|\*|\d+\.)\s+/, '');
-          html += `<li>${content}</li>`;
-        } else if (line === '---' || line === '***') {
-          if (inList) { html += '</ul>'; inList = false; }
-          html += '<hr class="my-4 border-slate-200">';
-        } else if (line === '') {
-          if (inList) { html += '</ul>'; inList = false; }
+        } else if (line.startsWith("- ") || line.startsWith("* ") || /^\d+\.\s/.test(line)) {
+          if (!inList) {
+            html += "<ul>";
+            inList = true;
+          }
+          html += `<li>${line.replace(/^(-|\*|\d+\.)\s+/, "")}</li>`;
+        } else if (line === "") {
+          if (inList) {
+            html += "</ul>";
+            inList = false;
+          }
         } else {
-          if (inList) { html += '</ul>'; inList = false; }
+          if (inList) {
+            html += "</ul>";
+            inList = false;
+          }
           html += `<p>${line}</p>`;
         }
       }
-      if (inList) html += '</ul>';
+      if (inList) html += "</ul>";
       return html;
     }
 
-    // 啟動應用程式
-    window.addEventListener('DOMContentLoaded', initApp);
+    window.addEventListener("DOMContentLoaded", initApp);
   </script>
 </body>
 </html>
