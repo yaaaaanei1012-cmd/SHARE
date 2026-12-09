@@ -1,0 +1,1484 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>專題靈感收集與整合發想板</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Noto Sans TC & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans TC"', 'Inter', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* 自訂捲軸樣式，讓對話框更清爽 */
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background-color: rgba(148, 163, 184, 0.4);
+      border-radius: 9999px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+      background-color: rgba(100, 116, 139, 0.6);
+    }
+
+    /* AI Markdown 內容排版美化 */
+    .ai-prose h2 {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #1e293b;
+      margin-top: 1.25rem;
+      margin-bottom: 0.5rem;
+      padding-bottom: 0.35rem;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .ai-prose h3 {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: #334155;
+      margin-top: 1rem;
+      margin-bottom: 0.35rem;
+    }
+    .ai-prose p {
+      margin-bottom: 0.65rem;
+      line-height: 1.7;
+      color: #334155;
+    }
+    .ai-prose ul, .ai-prose ol {
+      margin-left: 1.25rem;
+      margin-bottom: 0.75rem;
+      list-style-type: disc;
+      color: #334155;
+    }
+    .ai-prose li {
+      margin-bottom: 0.35rem;
+      line-height: 1.65;
+    }
+    .ai-prose strong {
+      color: #0f172a;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col antialiased selection:bg-indigo-100 selection:text-indigo-800">
+
+  <!-- 頂部導覽與工作區列 -->
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
+    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 py-3">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        
+        <!-- 左側：可編輯專題標題與同步狀態 -->
+        <div class="flex items-start sm:items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white flex items-center justify-center shadow-sm shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+            </svg>
+          </div>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-2 flex-wrap">
+              <input
+                id="projectTitleInput"
+                type="text"
+                value="專題靈感發想空間"
+                aria-label="專題標題"
+                class="text-lg sm:text-xl font-bold text-slate-900 bg-transparent border border-transparent hover:border-slate-200 focus:border-indigo-400 focus:bg-white rounded-lg px-2 py-0.5 -ml-2 outline-none transition-all w-full sm:w-auto max-w-xs sm:max-w-md truncate"
+                placeholder="輸入專題名稱..."
+              />
+              <!-- 即時同步狀態 -->
+              <span id="syncStatusBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200/80 shrink-0">
+                <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
+                連線中...
+              </span>
+            </div>
+            <p class="text-xs text-slate-500 mt-0.5 flex items-center gap-2 flex-wrap">
+              <span>7 人專題協作靈感收集與 AI 整合發想板</span>
+              <span class="text-slate-300">•</span>
+              <span>已收集 <strong id="totalIdeasCount" class="text-indigo-600 font-semibold">0</strong> 則靈感</span>
+            </p>
+          </div>
+        </div>
+
+        <!-- 右側：頁籤切換與功能按鈕 -->
+        <div class="flex items-center justify-between sm:justify-end gap-2 flex-wrap">
+          <!-- 檢視切換 Tabs -->
+          <div class="inline-flex bg-slate-100 p-1 rounded-xl border border-slate-200/60">
+            <button
+              id="tabWallBtn"
+              onclick="switchTab('wall')"
+              class="px-3.5 py-1.5 rounded-lg text-sm font-semibold transition-all bg-white text-indigo-700 shadow-sm flex items-center gap-1.5"
+            >
+              <span>💬</span>
+              <span>7位組員靈感牆</span>
+            </button>
+            <button
+              id="tabHubBtn"
+              onclick="switchTab('hub')"
+              class="px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all text-slate-600 hover:text-slate-900 flex items-center gap-1.5"
+            >
+              <span>✨</span>
+              <span>整合發想中心</span>
+            </button>
+          </div>
+
+          <!-- 載入範例按鈕 (當沒有靈感時特別明顯，或隨時可用) -->
+          <button
+            id="loadSampleBtn"
+            onclick="confirmLoadSamples()"
+            class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200/70 transition-colors flex items-center gap-1.5"
+            title="載入 7 位組員的範例靈感快速體驗"
+          >
+            <span>⚡</span>
+            <span class="hidden sm:inline">載入範例靈感</span>
+            <span class="sm:hidden">範例</span>
+          </button>
+
+          <!-- 匯出 Markdown 按鈕 -->
+          <button
+            onclick="exportToMarkdown()"
+            class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-white text-slate-700 hover:bg-slate-50 border border-slate-200 shadow-xs transition-colors flex items-center gap-1.5"
+            title="匯出所有靈感、AI 整合結果與團隊共識為 Markdown 檔案"
+          >
+            <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            <span class="hidden sm:inline">匯出紀錄</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主內容區域 -->
+  <main class="flex-1 max-w-[1600px] w-full mx-auto px-4 sm:px-6 py-5">
+
+    <!-- 新手引導提示條 (當靈感總數為 0 時顯示) -->
+    <div id="emptyOnboardingBanner" class="hidden mb-5 bg-gradient-to-r from-indigo-50 via-violet-50 to-sky-50 border border-indigo-200/70 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <div class="flex items-start gap-3">
+        <div class="text-2xl">🚀</div>
+        <div>
+          <h2 class="font-bold text-slate-800 text-sm sm:text-base">歡迎來到 7 人專題靈感發想空間！</h2>
+          <p class="text-xs sm:text-sm text-slate-600 mt-0.5">
+            請各位組員選擇自己的專屬對話框，點擊名稱即可修改姓名，並隨時輸入靈感。收集完成後，切換到「✨ 整合發想中心」即可一鍵整合所有人的想法！
+          </p>
+        </div>
+      </div>
+      <button
+        onclick="loadSampleIdeas()"
+        class="shrink-0 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium shadow-sm transition-colors"
+      >
+        ✨ 立即載入範例靈感試玩
+      </button>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- 檢視 1：7 位組員靈感牆 (7 Member Chat Boxes) -->
+    <!-- ========================================== -->
+    <section id="wallView" class="block">
+      <!-- 7 個組員卡片響應式網格 -->
+      <div id="memberGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5">
+        <!-- 由 JavaScript 動態渲染 7 個對話框 -->
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- 檢視 2：整合發想中心 (Integration & AI Hub) -->
+    <!-- ========================================== -->
+    <section id="hubView" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        
+        <!-- 左欄 (7/12)：AI 整合發想引擎 + 歷史紀錄 -->
+        <div class="lg:col-span-7 space-y-6">
+          
+          <!-- AI 整合發想控制卡片 -->
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+            <div class="bg-gradient-to-r from-indigo-600 via-violet-600 to-purple-600 px-5 py-4 text-white">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <h2 class="text-lg font-bold flex items-center gap-2">
+                    <span>✨</span>
+                    <span>AI 專題整合發想引擎</span>
+                  </h2>
+                  <p class="text-xs text-indigo-100 mt-0.5">自動彙整 7 位組員對話框中的所有靈感，激盪出可執行的專題藍圖</p>
+                </div>
+                <span id="hubIdeaCountBadge" class="px-2.5 py-1 rounded-full bg-white/20 backdrop-blur-xs text-xs font-semibold shrink-0">
+                  0 則靈感待整合
+                </span>
+              </div>
+            </div>
+
+            <div class="p-5 space-y-4">
+              <!-- 發想模式選擇 -->
+              <div>
+                <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">1. 選擇整合發想模式</label>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5" id="aiModeSelector">
+                  <button
+                    type="button"
+                    data-mode="proposals"
+                    onclick="selectAiMode('proposals')"
+                    class="ai-mode-btn text-left p-3 rounded-xl border-2 border-indigo-500 bg-indigo-50/70 transition-all"
+                  >
+                    <div class="font-bold text-sm text-indigo-900">✨ 綜合專題提案</div>
+                    <div class="text-xs text-indigo-700/80 mt-1">結合 7 人想法，產出 3 個具體可行的專題企劃</div>
+                  </button>
+                  <button
+                    type="button"
+                    data-mode="connections"
+                    onclick="selectAiMode('connections')"
+                    class="ai-mode-btn text-left p-3 rounded-xl border-2 border-slate-200 bg-white hover:border-slate-300 transition-all"
+                  >
+                    <div class="font-bold text-sm text-slate-800">🔗 共通點與創意碰撞</div>
+                    <div class="text-xs text-slate-500 mt-1">找出組員間的共同主題、驚喜跨界組合與獨特亮點</div>
+                  </button>
+                  <button
+                    type="button"
+                    data-mode="feasibility"
+                    onclick="selectAiMode('feasibility')"
+                    class="ai-mode-btn text-left p-3 rounded-xl border-2 border-slate-200 bg-white hover:border-slate-300 transition-all"
+                  >
+                    <div class="font-bold text-sm text-slate-800">🚀 可行性與分工藍圖</div>
+                    <div class="text-xs text-slate-500 mt-1">評估技術難度、潛在挑戰，並建議 7 人分工方式</div>
+                  </button>
+                </div>
+              </div>
+
+              <!-- 補充自訂條件 -->
+              <div>
+                <label for="aiCustomPrompt" class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">
+                  2. 補充整合要求（選填）
+                </label>
+                <input
+                  id="aiCustomPrompt"
+                  type="text"
+                  placeholder="例如：偏向硬體結合、鎖定大學生族群、開發時間只有兩個月、希望加入 AI 視覺辨識..."
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 transition-all"
+                />
+              </div>
+
+              <!-- 觸發按鈕 -->
+              <div class="flex items-center justify-between gap-3 pt-1">
+                <p class="text-xs text-slate-500">
+                  生成的整合結果會自動儲存至下方「歷史整合紀錄」，所有組員都能即時看到。
+                </p>
+                <button
+                  id="generateAiBtn"
+                  onclick="runAiSynthesis()"
+                  class="shrink-0 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-semibold text-sm shadow-sm transition-all flex items-center gap-2"
+                >
+                  <svg id="aiBtnSpinner" class="hidden animate-spin w-4 h-4 text-white" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                  </svg>
+                  <span id="aiBtnText">開始 AI 整合發想</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 歷史整合紀錄 (Synthesis History) -->
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-base font-bold text-slate-800 flex items-center gap-2">
+                <span>📚</span>
+                <span>歷史整合紀錄</span>
+                <span id="historyCountBadge" class="text-xs font-medium px-2 py-0.5 rounded-full bg-slate-200 text-slate-700">0</span>
+              </h3>
+            </div>
+            <div id="synthesisHistoryList" class="space-y-4">
+              <!-- 由 JS 渲染 -->
+            </div>
+          </div>
+        </div>
+
+        <!-- 右欄 (5/12)：團隊共識筆記 + 全部靈感總覽篩選 -->
+        <div class="lg:col-span-5 space-y-6">
+          
+          <!-- 團隊共識筆記 (Team Consensus Board) -->
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5">
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="text-base font-bold text-slate-800 flex items-center gap-2">
+                <span>📌</span>
+                <span>團隊共識筆記</span>
+              </h3>
+              <span id="consensusSaveStatus" class="text-xs text-slate-400">已同步</span>
+            </div>
+            <p class="text-xs text-slate-500 mb-3">
+              討論後可在此記錄最終決定的專題題目、核心功能與下一步行動（即時同步給所有組員）。
+            </p>
+            <textarea
+              id="consensusTextarea"
+              rows="6"
+              placeholder="例如：&#10;【最終定案題目】：...&#10;【核心目標】：...&#10;【下次開會前待辦】：..."
+              class="w-full p-3.5 rounded-xl bg-amber-50/50 border border-amber-200/80 text-sm text-slate-800 leading-relaxed focus:outline-none focus:ring-2 focus:ring-amber-400/40 focus:border-amber-400 resize-y custom-scrollbar"
+            ></textarea>
+          </div>
+
+          <!-- 7 位組員靈感總覽與篩選 -->
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-base font-bold text-slate-800 flex items-center gap-2">
+                <span>🗂️</span>
+                <span>全員靈感總覽</span>
+              </h3>
+              <span id="filteredIdeasCount" class="text-xs text-slate-500">顯示 0 則</span>
+            </div>
+
+            <!-- 搜尋與篩選列 -->
+            <div class="space-y-2.5 mb-4">
+              <div class="relative">
+                <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+                <input
+                  id="hubSearchInput"
+                  type="text"
+                  oninput="renderHubOverview()"
+                  placeholder="搜尋靈感關鍵字..."
+                  class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-400"
+                />
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <select id="hubMemberFilter" onchange="renderHubOverview()" class="px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm bg-white focus:outline-none focus:border-indigo-400">
+                  <option value="all">全部組員 (1~7)</option>
+                </select>
+                <select id="hubTagFilter" onchange="renderHubOverview()" class="px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm bg-white focus:outline-none focus:border-indigo-400">
+                  <option value="all">全部分類標籤</option>
+                  <option value="💡 核心靈感">💡 核心靈感</option>
+                  <option value="🎯 解決痛點">🎯 解決痛點</option>
+                  <option value="⚙️ 技術工具">⚙️ 技術工具</option>
+                  <option value="🎨 呈現方式">🎨 呈現方式</option>
+                  <option value="📝 其他">📝 其他</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- 靈感列表 -->
+            <div id="hubIdeasList" class="space-y-2.5 max-h-[500px] overflow-y-auto custom-scrollbar pr-1">
+              <!-- 由 JS 渲染 -->
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 放大檢視 / 專注輸入 Modal (針對單一組員對話框) -->
+  <div id="focusModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-3 sm:p-6">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl h-[85vh] flex flex-col overflow-hidden border border-slate-200">
+      <!-- Modal Header -->
+      <div id="focusModalHeader" class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <span id="focusModalAvatar" class="w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold text-white shadow-xs">1</span>
+          <div>
+            <h3 id="focusModalName" class="font-bold text-slate-900 text-base">組員 1</h3>
+            <p id="focusModalCount" class="text-xs text-slate-500">0 則靈感</p>
+          </div>
+        </div>
+        <button onclick="closeFocusModal()" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <!-- Modal Messages -->
+      <div id="focusModalMessages" class="flex-1 overflow-y-auto p-5 space-y-3 bg-slate-50/50 custom-scrollbar">
+        <!-- 動態渲染 -->
+      </div>
+      <!-- Modal Input -->
+      <div class="p-4 bg-white border-t border-slate-100 space-y-2.5">
+        <div class="flex items-center gap-1.5 flex-wrap" id="focusModalTagBar">
+          <!-- 標籤按鈕 -->
+        </div>
+        <div class="flex items-end gap-2">
+          <textarea
+            id="focusModalInput"
+            rows="2"
+            placeholder="輸入你的專題靈感... (Enter 送出，Shift+Enter 換行)"
+            class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400 resize-none"
+          ></textarea>
+          <button
+            id="focusModalSendBtn"
+            onclick="sendIdeaFromModal()"
+            class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-medium text-sm shadow-xs transition-colors shrink-0 h-[42px]"
+          >
+            送出
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 自訂確認視窗 Modal (取代 confirm()) -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-sm w-full p-5 border border-slate-200">
+      <h3 id="confirmModalTitle" class="text-base font-bold text-slate-900">確認操作</h3>
+      <p id="confirmModalMessage" class="text-sm text-slate-600 mt-2 leading-relaxed"></p>
+      <div class="flex items-center justify-end gap-2 mt-5">
+        <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 transition-colors">取消</button>
+        <button id="confirmModalOkBtn" class="px-4 py-2 rounded-xl text-sm font-medium bg-indigo-600 hover:bg-indigo-700 text-white transition-colors">確定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast 提示訊息容器 -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- 主應用程式邏輯 (ES Module + Firebase) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, addDoc, deleteDoc, updateDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // ==========================================
+    // 1. 常數與預設設定 (7 位組員配色與標籤)
+    // ==========================================
+    const TAGS = [
+      '💡 核心靈感',
+      '🎯 解決痛點',
+      '⚙️ 技術工具',
+      '🎨 呈現方式',
+      '📝 其他'
+    ];
+
+    const MEMBER_THEMES = [
+      { id: 1, defaultName: '組員 1', headerBg: 'bg-indigo-50/80', border: 'border-indigo-200/80', badgeBg: 'bg-indigo-600', bubbleBg: 'bg-indigo-50 border-indigo-100', btnBg: 'bg-indigo-600 hover:bg-indigo-700', ring: 'focus:ring-indigo-500/30 focus:border-indigo-400', textAccent: 'text-indigo-700' },
+      { id: 2, defaultName: '組員 2', headerBg: 'bg-emerald-50/80', border: 'border-emerald-200/80', badgeBg: 'bg-emerald-600', bubbleBg: 'bg-emerald-50 border-emerald-100', btnBg: 'bg-emerald-600 hover:bg-emerald-700', ring: 'focus:ring-emerald-500/30 focus:border-emerald-400', textAccent: 'text-emerald-700' },
+      { id: 3, defaultName: '組員 3', headerBg: 'bg-amber-50/80', border: 'border-amber-200/80', badgeBg: 'bg-amber-500', bubbleBg: 'bg-amber-50 border-amber-100', btnBg: 'bg-amber-500 hover:bg-amber-600', ring: 'focus:ring-amber-500/30 focus:border-amber-400', textAccent: 'text-amber-700' },
+      { id: 4, defaultName: '組員 4', headerBg: 'bg-rose-50/80', border: 'border-rose-200/80', badgeBg: 'bg-rose-600', bubbleBg: 'bg-rose-50 border-rose-100', btnBg: 'bg-rose-600 hover:bg-rose-700', ring: 'focus:ring-rose-500/30 focus:border-rose-400', textAccent: 'text-rose-700' },
+      { id: 5, defaultName: '組員 5', headerBg: 'bg-sky-50/80', border: 'border-sky-200/80', badgeBg: 'bg-sky-600', bubbleBg: 'bg-sky-50 border-sky-100', btnBg: 'bg-sky-600 hover:bg-sky-700', ring: 'focus:ring-sky-500/30 focus:border-sky-400', textAccent: 'text-sky-700' },
+      { id: 6, defaultName: '組員 6', headerBg: 'bg-violet-50/80', border: 'border-violet-200/80', badgeBg: 'bg-violet-600', bubbleBg: 'bg-violet-50 border-violet-100', btnBg: 'bg-violet-600 hover:bg-violet-700', ring: 'focus:ring-violet-500/30 focus:border-violet-400', textAccent: 'text-violet-700' },
+      { id: 7, defaultName: '組員 7', headerBg: 'bg-teal-50/80', border: 'border-teal-200/80', badgeBg: 'bg-teal-600', bubbleBg: 'bg-teal-50 border-teal-100', btnBg: 'bg-teal-600 hover:bg-teal-700', ring: 'focus:ring-teal-500/30 focus:border-teal-400', textAccent: 'text-teal-700' }
+    ];
+
+    // ==========================================
+    // 2. 應用程式狀態 (State)
+    // ==========================================
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let isCloudEnabled = false;
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+
+    const state = {
+      activeTab: 'wall', // 'wall' | 'hub'
+      projectTitle: '專題靈感發想空間',
+      consensusNotes: '',
+      memberNames: {
+        1: '組員 1', 2: '組員 2', 3: '組員 3', 4: '組員 4',
+        5: '組員 5', 6: '組員 6', 7: '組員 7'
+      },
+      selectedTags: {
+        1: '💡 核心靈感', 2: '💡 核心靈感', 3: '💡 核心靈感', 4: '💡 核心靈感',
+        5: '💡 核心靈感', 6: '💡 核心靈感', 7: '💡 核心靈感'
+      },
+      ideas: [], // { id, memberId, text, tag, createdAt }
+      syntheses: [], // { id, mode, modeLabel, customPrompt, content, createdAt, pinned, ideaCount }
+      aiMode: 'proposals', // 'proposals' | 'connections' | 'feasibility'
+      isGeneratingAi: false,
+      focusMemberId: null
+    };
+
+    // ==========================================
+    // 3. 初始化 Firebase 與即時監聽
+    // ==========================================
+    async function initApp() {
+      renderMemberGridSkeleton();
+      bindStaticEvents();
+
+      try {
+        if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+          const firebaseConfig = JSON.parse(__firebase_config);
+          const app = initializeApp(firebaseConfig);
+          db = getFirestore(app);
+          auth = getAuth(app);
+
+          // 嚴格遵守規則：先驗證身分，再進行 Firestore 查詢
+          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+            const cred = await signInWithCustomToken(auth, __initial_auth_token);
+            currentUser = cred.user;
+          } else {
+            const cred = await signInAnonymously(auth);
+            currentUser = cred.user;
+          }
+
+          isCloudEnabled = true;
+          updateSyncBadge('connected');
+          subscribeToFirestore();
+        } else {
+          // 若環境未提供 Firebase 設定，降級為本機單機模式避免當機
+          isCloudEnabled = false;
+          updateSyncBadge('local');
+          renderAll();
+        }
+      } catch (err) {
+        console.error('Firebase 初始化失敗:', err);
+        isCloudEnabled = false;
+        updateSyncBadge('error');
+        showToast('雲端連線失敗，已切換為本機暫存模式', 'error');
+        renderAll();
+      }
+    }
+
+    function subscribeToFirestore() {
+      if (!currentUser || !db) return;
+
+      // 1. 監聽工作區設定 (標題、組員姓名、共識筆記)
+      const workspaceRef = doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'workspace');
+      onSnapshot(workspaceRef, (snap) => {
+        if (snap.exists()) {
+          const data = snap.data();
+          if (data.projectTitle !== undefined && document.activeElement?.id !== 'projectTitleInput') {
+            state.projectTitle = data.projectTitle;
+            document.getElementById('projectTitleInput').value = data.projectTitle;
+          }
+          if (data.consensusNotes !== undefined && document.activeElement?.id !== 'consensusTextarea') {
+            state.consensusNotes = data.consensusNotes;
+            document.getElementById('consensusTextarea').value = data.consensusNotes;
+          }
+          if (data.memberNames) {
+            state.memberNames = { ...state.memberNames, ...data.memberNames };
+            updateMemberNamesInUI();
+          }
+        }
+      }, (err) => {
+        console.error('監聽工作區設定失敗:', err);
+      });
+
+      // 2. 監聽所有靈感 (嚴格遵守無 orderBy 規則，於 JS 記憶體排序)
+      const ideasCol = collection(db, 'artifacts', appId, 'public', 'data', 'ideas');
+      onSnapshot(ideasCol, (snapshot) => {
+        const list = [];
+        snapshot.forEach((docSnap) => {
+          list.push({ id: docSnap.id, ...docSnap.data() });
+        });
+        // 依建立時間由舊到新排序 (聊天室由上到下)
+        list.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+        state.ideas = list;
+        renderAll();
+      }, (err) => {
+        console.error('監聽靈感列表失敗:', err);
+        showToast('同步靈感時發生錯誤', 'error');
+      });
+
+      // 3. 監聽 AI 歷史整合紀錄
+      const synthCol = collection(db, 'artifacts', appId, 'public', 'data', 'syntheses');
+      onSnapshot(synthCol, (snapshot) => {
+        const list = [];
+        snapshot.forEach((docSnap) => {
+          list.push({ id: docSnap.id, ...docSnap.data() });
+        });
+        // 置頂優先，其次依時間由新到舊
+        list.sort((a, b) => {
+          if (!!b.pinned !== !!a.pinned) return b.pinned ? 1 : -1;
+          return (b.createdAt || 0) - (a.createdAt || 0);
+        });
+        state.syntheses = list;
+        renderSynthesisHistory();
+      }, (err) => {
+        console.error('監聽整合紀錄失敗:', err);
+      });
+    }
+
+    // 寫入工作區設定 (使用 debounce 避免頻繁寫入)
+    let workspaceSaveTimer = null;
+    function saveWorkspaceSettings(partialData) {
+      if (!isCloudEnabled || !currentUser || !db) return;
+      clearTimeout(workspaceSaveTimer);
+      workspaceSaveTimer = setTimeout(async () => {
+        try {
+          const workspaceRef = doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'workspace');
+          await setDoc(workspaceRef, partialData, { merge: true });
+          const statusEl = document.getElementById('consensusSaveStatus');
+          if (statusEl) {
+            statusEl.textContent = '已同步';
+            statusEl.className = 'text-xs text-emerald-600 font-medium';
+          }
+        } catch (err) {
+          console.error('儲存設定失敗:', err);
+        }
+      }, 450);
+    }
+
+    // ==========================================
+    // 4. UI 渲染：7 個組員對話框
+    // ==========================================
+    function renderMemberGridSkeleton() {
+      const grid = document.getElementById('memberGrid');
+      grid.innerHTML = MEMBER_THEMES.map((m) => `
+        <div id="member-card-${m.id}" class="bg-white rounded-2xl border ${m.border} shadow-sm flex flex-col h-[460px] sm:h-[490px] overflow-hidden transition-shadow hover:shadow-md">
+          <!-- 卡片標頭：頭像、可編輯姓名、計數、放大按鈕 -->
+          <div class="${m.headerBg} px-3.5 py-2.5 border-b ${m.border} flex items-center justify-between gap-2 shrink-0">
+            <div class="flex items-center gap-2 min-w-0 flex-1">
+              <span class="w-7 h-7 rounded-full ${m.badgeBg} text-white text-xs font-bold flex items-center justify-center shrink-0 shadow-xs">
+                ${m.id}
+              </span>
+              <input
+                id="member-name-input-${m.id}"
+                type="text"
+                value="${escapeHtml(state.memberNames[m.id])}"
+                onchange="window.handleMemberNameChange(${m.id}, this.value)"
+                aria-label="組員 ${m.id} 姓名"
+                class="font-bold text-sm text-slate-800 bg-transparent border border-transparent hover:border-slate-300/80 focus:border-slate-400 focus:bg-white rounded-md px-1.5 py-0.5 outline-none w-full truncate transition-all"
+                placeholder="輸入姓名..."
+              />
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <span id="member-count-${m.id}" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-white/80 ${m.textAccent} border ${m.border}">
+                0
+              </span>
+              <button
+                onclick="window.openFocusModal(${m.id})"
+                class="p-1.5 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-white/80 transition-colors"
+                title="放大對話框"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- 訊息捲動區 -->
+          <div id="member-messages-${m.id}" class="flex-1 overflow-y-auto p-3 space-y-2.5 bg-slate-50/40 custom-scrollbar">
+            <!-- 動態渲染訊息氣泡 -->
+          </div>
+
+          <!-- 底部輸入區 -->
+          <div class="p-2.5 bg-white border-t border-slate-100 space-y-2 shrink-0">
+            <!-- 標籤選擇器 -->
+            <div class="flex items-center gap-1 overflow-x-auto pb-0.5 custom-scrollbar">
+              ${TAGS.map(tag => `
+                <button
+                  type="button"
+                  data-member="${m.id}"
+                  data-tag="${tag}"
+                  onclick="window.selectMemberTag(${m.id}, '${tag}')"
+                  class="tag-btn-${m.id} shrink-0 text-[11px] px-2 py-0.5 rounded-full border transition-all ${state.selectedTags[m.id] === tag ? `${m.badgeBg} text-white border-transparent font-medium` : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'}"
+                >
+                  ${tag}
+                </button>
+              `).join('')}
+            </div>
+
+            <!-- 輸入框與送出按鈕 -->
+            <div class="flex items-end gap-1.5">
+              <textarea
+                id="member-input-${m.id}"
+                rows="1"
+                placeholder="輸入靈感... (Enter 送出)"
+                onkeydown="window.handleInputKeydown(event, ${m.id})"
+                class="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 ${m.ring} resize-none max-h-24 custom-scrollbar"
+              ></textarea>
+              <button
+                onclick="window.submitIdea(${m.id})"
+                class="px-3 py-2 rounded-xl ${m.btnBg} text-white text-sm font-medium shadow-xs transition-colors shrink-0 flex items-center justify-center h-[38px]"
+                title="送出靈感"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderAll() {
+      // 更新總數與空狀態提示
+      const total = state.ideas.length;
+      document.getElementById('totalIdeasCount').textContent = total;
+      document.getElementById('hubIdeaCountBadge').textContent = `${total} 則靈感待整合`;
+
+      const banner = document.getElementById('emptyOnboardingBanner');
+      if (total === 0) {
+        banner.classList.remove('hidden');
+      } else {
+        banner.classList.add('hidden');
+      }
+
+      // 渲染 7 個對話框內容
+      MEMBER_THEMES.forEach((m) => {
+        const memberIdeas = state.ideas.filter(i => Number(i.memberId) === m.id);
+        const countEl = document.getElementById(`member-count-${m.id}`);
+        if (countEl) countEl.textContent = memberIdeas.length;
+
+        const container = document.getElementById(`member-messages-${m.id}`);
+        if (!container) return;
+
+        if (memberIdeas.length === 0) {
+          container.innerHTML = `
+            <div class="h-full flex flex-col items-center justify-center text-center px-4 py-8 text-slate-400">
+              <div class="text-2xl mb-1.5 opacity-60">💭</div>
+              <p class="text-xs">還沒有靈感喔！<br>在下方輸入你的第一個想法吧</p>
+            </div>
+          `;
+        } else {
+          container.innerHTML = memberIdeas.map(idea => renderIdeaBubble(idea, m)).join('');
+          container.scrollTop = container.scrollHeight;
+        }
+      });
+
+      // 若放大 Modal 開啟中，同步更新
+      if (state.focusMemberId) {
+        renderFocusModalContent(state.focusMemberId);
+      }
+
+      // 更新整合中心篩選清單
+      updateMemberFilterDropdown();
+      renderHubOverview();
+    }
+
+    function renderIdeaBubble(idea, theme) {
+      const timeStr = formatTime(idea.createdAt);
+      return `
+        <div class="group relative ${theme.bubbleBg} border rounded-xl p-2.5 transition-all hover:shadow-xs">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="inline-block text-[10px] font-medium px-1.5 py-0.5 rounded-md bg-white/90 text-slate-600 border border-slate-200/70">
+              ${escapeHtml(idea.tag || '💡 核心靈感')}
+            </span>
+            <div class="flex items-center gap-1.5">
+              <span class="text-[10px] text-slate-400">${timeStr}</span>
+              <button
+                onclick="window.deleteIdea('${idea.id}')"
+                class="opacity-0 group-hover:opacity-100 focus:opacity-100 p-0.5 rounded text-slate-400 hover:text-rose-600 hover:bg-white transition-all"
+                title="刪除此靈感"
+              >
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                </svg>
+              </button>
+            </div>
+          </div>
+          <p class="text-sm text-slate-800 whitespace-pre-wrap break-words leading-relaxed">${escapeHtml(idea.text)}</p>
+        </div>
+      `;
+    }
+
+    function updateMemberNamesInUI() {
+      MEMBER_THEMES.forEach(m => {
+        const input = document.getElementById(`member-name-input-${m.id}`);
+        if (input && document.activeElement !== input) {
+          input.value = state.memberNames[m.id] || m.defaultName;
+        }
+      });
+      updateMemberFilterDropdown();
+      renderHubOverview();
+      if (state.focusMemberId) {
+        document.getElementById('focusModalName').textContent = state.memberNames[state.focusMemberId];
+      }
+    }
+
+    // ==========================================
+    // 5. 互動操作：新增、刪除靈感與更改姓名
+    // ==========================================
+    window.selectMemberTag = function(memberId, tag) {
+      state.selectedTags[memberId] = tag;
+      const theme = MEMBER_THEMES.find(m => m.id === memberId);
+      document.querySelectorAll(`.tag-btn-${memberId}`).forEach(btn => {
+        if (btn.dataset.tag === tag) {
+          btn.className = `tag-btn-${memberId} shrink-0 text-[11px] px-2 py-0.5 rounded-full border transition-all ${theme.badgeBg} text-white border-transparent font-medium`;
+        } else {
+          btn.className = `tag-btn-${memberId} shrink-0 text-[11px] px-2 py-0.5 rounded-full border transition-all bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100`;
+        }
+      });
+    };
+
+    window.handleInputKeydown = function(e, memberId) {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        window.submitIdea(memberId);
+      }
+    };
+
+    window.submitIdea = async function(memberId, customText = null) {
+      const inputEl = document.getElementById(`member-input-${memberId}`);
+      const text = (customText !== null ? customText : inputEl.value).trim();
+      if (!text) return;
+
+      const tag = state.selectedTags[memberId] || '💡 核心靈感';
+      const newIdea = {
+        memberId: Number(memberId),
+        text,
+        tag,
+        createdAt: Date.now()
+      };
+
+      if (customText === null && inputEl) {
+        inputEl.value = '';
+      }
+
+      if (isCloudEnabled && currentUser && db) {
+        try {
+          const ideasCol = collection(db, 'artifacts', appId, 'public', 'data', 'ideas');
+          await addDoc(ideasCol, newIdea);
+        } catch (err) {
+          console.error('新增靈感失敗:', err);
+          showToast('送出失敗，請檢查網路連線', 'error');
+        }
+      } else {
+        state.ideas.push({ id: 'local_' + Date.now() + Math.random(), ...newIdea });
+        renderAll();
+      }
+    };
+
+    window.deleteIdea = async function(ideaId) {
+      if (isCloudEnabled && currentUser && db) {
+        try {
+          const ideaRef = doc(db, 'artifacts', appId, 'public', 'data', 'ideas', ideaId);
+          await deleteDoc(ideaRef);
+        } catch (err) {
+          console.error('刪除靈感失敗:', err);
+          showToast('刪除失敗', 'error');
+        }
+      } else {
+        state.ideas = state.ideas.filter(i => i.id !== ideaId);
+        renderAll();
+      }
+    };
+
+    window.handleMemberNameChange = function(memberId, newName) {
+      const cleanName = newName.trim() || `組員 ${memberId}`;
+      state.memberNames[memberId] = cleanName;
+      updateMemberFilterDropdown();
+      renderHubOverview();
+      saveWorkspaceSettings({ memberNames: state.memberNames });
+    };
+
+    // ==========================================
+    // 6. 放大檢視 Modal (Focus Mode)
+    // ==========================================
+    window.openFocusModal = function(memberId) {
+      state.focusMemberId = memberId;
+      const modal = document.getElementById('focusModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      renderFocusModalContent(memberId);
+      setTimeout(() => document.getElementById('focusModalInput').focus(), 50);
+    };
+
+    window.closeFocusModal = function() {
+      state.focusMemberId = null;
+      const modal = document.getElementById('focusModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    };
+
+    function renderFocusModalContent(memberId) {
+      const theme = MEMBER_THEMES.find(m => m.id === memberId);
+      const memberIdeas = state.ideas.filter(i => Number(i.memberId) === memberId);
+
+      const avatar = document.getElementById('focusModalAvatar');
+      avatar.className = `w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold text-white shadow-xs ${theme.badgeBg}`;
+      avatar.textContent = memberId;
+
+      document.getElementById('focusModalName').textContent = state.memberNames[memberId];
+      document.getElementById('focusModalCount').textContent = `${memberIdeas.length} 則靈感`;
+
+      const msgContainer = document.getElementById('focusModalMessages');
+      if (memberIdeas.length === 0) {
+        msgContainer.innerHTML = `<div class="h-full flex items-center justify-center text-slate-400 text-sm">尚無靈感，立即開始記錄吧！</div>`;
+      } else {
+        msgContainer.innerHTML = memberIdeas.map(idea => renderIdeaBubble(idea, theme)).join('');
+        msgContainer.scrollTop = msgContainer.scrollHeight;
+      }
+
+      // 渲染 Modal 標籤列
+      const tagBar = document.getElementById('focusModalTagBar');
+      tagBar.innerHTML = TAGS.map(tag => `
+        <button
+          type="button"
+          onclick="window.selectModalTag(${memberId}, '${tag}')"
+          class="text-xs px-2.5 py-1 rounded-full border transition-all ${state.selectedTags[memberId] === tag ? `${theme.badgeBg} text-white border-transparent font-medium` : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'}"
+        >
+          ${tag}
+        </button>
+      `).join('');
+    }
+
+    window.selectModalTag = function(memberId, tag) {
+      window.selectMemberTag(memberId, tag);
+      renderFocusModalContent(memberId);
+    };
+
+    window.sendIdeaFromModal = function() {
+      if (!state.focusMemberId) return;
+      const input = document.getElementById('focusModalInput');
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = '';
+      window.submitIdea(state.focusMemberId, text);
+    };
+
+    // ==========================================
+    // 7. 整合發想中心：全員靈感篩選總覽
+    // ==========================================
+    function updateMemberFilterDropdown() {
+      const select = document.getElementById('hubMemberFilter');
+      if (!select) return;
+      const currentVal = select.value;
+      select.innerHTML = `<option value="all">全部組員 (1~7)</option>` +
+        MEMBER_THEMES.map(m => `<option value="${m.id}">${escapeHtml(state.memberNames[m.id])}</option>`).join('');
+      select.value = currentVal || 'all';
+    }
+
+    window.renderHubOverview = function() {
+      const search = (document.getElementById('hubSearchInput')?.value || '').trim().toLowerCase();
+      const memberFilter = document.getElementById('hubMemberFilter')?.value || 'all';
+      const tagFilter = document.getElementById('hubTagFilter')?.value || 'all';
+
+      const filtered = state.ideas.filter(idea => {
+        if (memberFilter !== 'all' && String(idea.memberId) !== memberFilter) return false;
+        if (tagFilter !== 'all' && idea.tag !== tagFilter) return false;
+        if (search && !idea.text.toLowerCase().includes(search) && !(state.memberNames[idea.memberId] || '').toLowerCase().includes(search)) {
+          return false;
+        }
+        return true;
+      }).reverse(); // 總覽最新在上
+
+      document.getElementById('filteredIdeasCount').textContent = `顯示 ${filtered.length} 則`;
+      const container = document.getElementById('hubIdeasList');
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="text-center py-8 text-slate-400 text-sm">沒有符合條件的靈感</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(idea => {
+        const theme = MEMBER_THEMES.find(m => m.id === Number(idea.memberId)) || MEMBER_THEMES[0];
+        const mName = state.memberNames[idea.memberId] || `組員 ${idea.memberId}`;
+        return `
+          <div class="p-3 rounded-xl border border-slate-200/80 bg-slate-50/50 hover:bg-white transition-colors">
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <div class="flex items-center gap-1.5">
+                <span class="w-5 h-5 rounded-full ${theme.badgeBg} text-white text-[10px] font-bold flex items-center justify-center">${idea.memberId}</span>
+                <span class="text-xs font-bold text-slate-700">${escapeHtml(mName)}</span>
+                <span class="text-[10px] px-1.5 py-0.5 rounded bg-white border border-slate-200 text-slate-600">${escapeHtml(idea.tag || '')}</span>
+              </div>
+              <span class="text-[10px] text-slate-400">${formatTime(idea.createdAt)}</span>
+            </div>
+            <p class="text-sm text-slate-700 whitespace-pre-wrap leading-relaxed">${escapeHtml(idea.text)}</p>
+          </div>
+        `;
+      }).join('');
+    };
+
+    // ==========================================
+    // 8. AI 整合發想引擎 (Gemini API + Exponential Backoff)
+    // ==========================================
+    const AI_MODES = {
+      proposals: {
+        label: '✨ 綜合專題提案',
+        instruction: '請綜合這 7 位組員的靈感，產出 3 個具體、有創意且可執行的專題提案。每個提案請包含：1. 專題名稱與一句話定位 2. 核心功能與亮點 3. 如何結合了哪幾位組員的靈感（請明確點出組員姓名） 4. 預期成果。'
+      },
+      connections: {
+        label: '🔗 共通點與創意碰撞',
+        instruction: '請深度分析這 7 位組員的靈感，整理出：1. 團隊的「核心共通主題」 2. 令人驚豔的「跨界創意碰撞組合」（將不同組員看似無關的想法結合） 3. 容易被忽略但極具潛力的「獨特觀點亮點」。請明確標註組員姓名。'
+      },
+      feasibility: {
+        label: '🚀 可行性與分工藍圖',
+        instruction: '請根據這 7 位組員的靈感，先收斂出一個最具可行性的主力專題方向，接著提供：1. 技術與執行可行性評估（含潛在風險與解法） 2. 建議的 MVP（最小可行性產品）開發階段 3. 專屬「7 人專題分工藍圖」（依據每位組員的靈感傾向，建議最適合負責的角色與任務）。'
+      }
+    };
+
+    window.selectAiMode = function(mode) {
+      state.aiMode = mode;
+      document.querySelectorAll('.ai-mode-btn').forEach(btn => {
+        const isSelected = btn.dataset.mode === mode;
+        if (isSelected) {
+          btn.className = 'ai-mode-btn text-left p-3 rounded-xl border-2 border-indigo-500 bg-indigo-50/70 transition-all';
+          btn.querySelector('div:first-child').className = 'font-bold text-sm text-indigo-900';
+          btn.querySelector('div:last-child').className = 'text-xs text-indigo-700/80 mt-1';
+        } else {
+          btn.className = 'ai-mode-btn text-left p-3 rounded-xl border-2 border-slate-200 bg-white hover:border-slate-300 transition-all';
+          btn.querySelector('div:first-child').className = 'font-bold text-sm text-slate-800';
+          btn.querySelector('div:last-child').className = 'text-xs text-slate-500 mt-1';
+        }
+      });
+    };
+
+    window.runAiSynthesis = async function() {
+      if (state.isGeneratingAi) return;
+      if (state.ideas.length === 0) {
+        showToast('目前還沒有任何靈感，請先在對話框輸入靈感或點擊「載入範例靈感」！', 'error');
+        return;
+      }
+
+      state.isGeneratingAi = true;
+      setAiLoadingState(true);
+
+      const modeConfig = AI_MODES[state.aiMode] || AI_MODES.proposals;
+      const customPrompt = document.getElementById('aiCustomPrompt').value.trim();
+
+      // 彙整 7 位組員的靈感文字
+      let ideasDigest = '';
+      MEMBER_THEMES.forEach(m => {
+        const mIdeas = state.ideas.filter(i => Number(i.memberId) === m.id);
+        const mName = state.memberNames[m.id] || `組員 ${m.id}`;
+        ideasDigest += `\n【${mName}】(${mIdeas.length} 則靈感)：\n`;
+        if (mIdeas.length === 0) {
+          ideasDigest += `- （尚未提供靈感）\n`;
+        } else {
+          mIdeas.forEach(i => {
+            ideasDigest += `- [${i.tag}] ${i.text}\n`;
+          });
+        }
+      });
+
+      const systemPrompt = `你是一位頂尖的專題指導顧問與創意引導師，擅長將多人團隊零散的發想整合成結構清晰、具說服力且可落地的專題企劃。
+請全程使用「繁體中文（台灣用語）」，語氣專業、正向且具啟發性。
+請使用清晰的 Markdown 格式（使用 ## 標題、### 子標題、條列式清單與 **粗體** 重點）來排版，讓組員一目了然。`;
+
+      const userQuery = `專題名稱：${state.projectTitle}
+任務模式：${modeConfig.label}
+具體要求：${modeConfig.instruction}
+${customPrompt ? `團隊補充要求：${customPrompt}\n` : ''}
+以下是 7 位組員收集到的所有靈感：
+${ideasDigest}
+
+請開始進行整合發想：`;
+
+      try {
+        const aiText = await callGeminiWithBackoff(systemPrompt, userQuery);
+        const record = {
+          mode: state.aiMode,
+          modeLabel: modeConfig.label,
+          customPrompt,
+          content: aiText,
+          ideaCount: state.ideas.length,
+          pinned: false,
+          createdAt: Date.now()
+        };
+
+        if (isCloudEnabled && currentUser && db) {
+          const synthCol = collection(db, 'artifacts', appId, 'public', 'data', 'syntheses');
+          await addDoc(synthCol, record);
+        } else {
+          state.syntheses.unshift({ id: 'local_ai_' + Date.now(), ...record });
+          renderSynthesisHistory();
+        }
+
+        showToast('AI 整合發想完成！已儲存至歷史紀錄', 'success');
+      } catch (err) {
+        console.error('AI 整合失敗:', err);
+        showToast('AI 整合過程發生錯誤，請稍後再試', 'error');
+      } finally {
+        state.isGeneratingAi = false;
+        setAiLoadingState(false);
+      }
+    };
+
+    async function callGeminiWithBackoff(systemPrompt, userQuery, maxRetries = 3) {
+      const apiKey = ""; // 環境會自動注入
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+      const payload = {
+        contents: [{ parts: [{ text: userQuery }] }],
+        systemInstruction: { parts: [{ text: systemPrompt }] }
+      };
+
+      for (let attempt = 0; attempt <= maxRetries; attempt++) {
+        try {
+          const response = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+
+          if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+          }
+
+          const result = await response.json();
+          const text = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (!text) throw new Error('Empty response from Gemini');
+          return text;
+        } catch (err) {
+          if (attempt === maxRetries) throw err;
+          const delay = Math.pow(2, attempt) * 1000;
+          await new Promise(res => setTimeout(res, delay));
+        }
+      }
+    }
+
+    function setAiLoadingState(loading) {
+      const btn = document.getElementById('generateAiBtn');
+      const spinner = document.getElementById('aiBtnSpinner');
+      const text = document.getElementById('aiBtnText');
+      btn.disabled = loading;
+      if (loading) {
+        spinner.classList.remove('hidden');
+        text.textContent = 'AI 正在整合 7 位組員靈感...';
+      } else {
+        spinner.classList.add('hidden');
+        text.textContent = '開始 AI 整合發想';
+      }
+    }
+
+    function renderSynthesisHistory() {
+      const container = document.getElementById('synthesisHistoryList');
+      document.getElementById('historyCountBadge').textContent = state.syntheses.length;
+
+      if (state.syntheses.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center">
+            <div class="text-3xl mb-2">🧠</div>
+            <p class="text-sm font-medium text-slate-700">尚未產生任何 AI 整合紀錄</p>
+            <p class="text-xs text-slate-500 mt-1">在上方選擇發想模式並點擊「開始 AI 整合發想」，即可將 7 位組員的想法轉化為專題企劃！</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = state.syntheses.map(item => `
+        <article class="bg-white rounded-2xl border ${item.pinned ? 'border-amber-300 ring-1 ring-amber-200' : 'border-slate-200/80'} shadow-sm overflow-hidden">
+          <div class="px-5 py-3 ${item.pinned ? 'bg-amber-50/70' : 'bg-slate-50/80'} border-b border-slate-100 flex items-center justify-between gap-2 flex-wrap">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800">${escapeHtml(item.modeLabel || 'AI 整合')}</span>
+              <span class="text-xs text-slate-500">彙整 ${item.ideaCount || 0} 則靈感</span>
+              <span class="text-xs text-slate-400">• ${formatFullTime(item.createdAt)}</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button
+                onclick="window.togglePinSynthesis('${item.id}', ${!item.pinned})"
+                class="px-2.5 py-1 rounded-lg text-xs font-medium transition-colors ${item.pinned ? 'bg-amber-200/80 text-amber-900' : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200'}"
+                title="釘選此提案"
+              >
+                ${item.pinned ? '📌 已釘選' : '📌 釘選'}
+              </button>
+              <button
+                onclick="window.deleteSynthesis('${item.id}')"
+                class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors"
+                title="刪除紀錄"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                </svg>
+              </button>
+            </div>
+          </div>
+          ${item.customPrompt ? `<div class="px-5 py-2 bg-indigo-50/40 border-b border-indigo-100/60 text-xs text-indigo-800"><strong>補充條件：</strong>${escapeHtml(item.customPrompt)}</div>` : ''}
+          <div class="p-5 ai-prose text-sm">
+            ${parseSimpleMarkdown(item.content)}
+          </div>
+        </article>
+      `).join('');
+    }
+
+    window.togglePinSynthesis = async function(id, pinned) {
+      if (isCloudEnabled && currentUser && db) {
+        try {
+          const ref = doc(db, 'artifacts', appId, 'public', 'data', 'syntheses', id);
+          await updateDoc(ref, { pinned });
+        } catch (err) {
+          console.error('更新釘選失敗:', err);
+        }
+      } else {
+        const target = state.syntheses.find(s => s.id === id);
+        if (target) target.pinned = pinned;
+        state.syntheses.sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || b.createdAt - a.createdAt);
+        renderSynthesisHistory();
+      }
+    };
+
+    window.deleteSynthesis = async function(id) {
+      if (isCloudEnabled && currentUser && db) {
+        try {
+          const ref = doc(db, 'artifacts', appId, 'public', 'data', 'syntheses', id);
+          await deleteDoc(ref);
+        } catch (err) {
+          console.error('刪除整合紀錄失敗:', err);
+        }
+      } else {
+        state.syntheses = state.syntheses.filter(s => s.id !== id);
+        renderSynthesisHistory();
+      }
+    };
+
+    // ==========================================
+    // 9. 範例靈感載入 & 匯出 Markdown
+    // ==========================================
+    window.confirmLoadSamples = function() {
+      if (state.ideas.length > 0) {
+        openConfirmModal(
+          '載入範例靈感',
+          '這會在 7 位組員的對話框中新增一組示範用的專題靈感（不會刪除現有資料），確定要載入嗎？',
+          () => loadSampleIdeas()
+        );
+      } else {
+        loadSampleIdeas();
+      }
+    };
+
+    window.loadSampleIdeas = async function() {
+      const sampleNames = {
+        1: '小明 (企劃)', 2: '阿華 (前端)', 3: '思妤 (設計)',
+        4: '冠宇 (後端)', 5: '佳穎 (AI)', 6: '柏翰 (硬體)', 7: '郁婷 (行銷)'
+      };
+      const samples = [
+        { memberId: 1, tag: '🎯 解決痛點', text: '大學生每天都在煩惱校園附近要吃什麼，而且常常錯過即期友善食光的優惠。' },
+        { memberId: 2, tag: '⚙️ 技術工具', text: '我們可以用 PWA 網頁搭配地圖定位，免下載 App 就能直接查看附近剩食地圖！' },
+        { memberId: 3, tag: '🎨 呈現方式', text: '介面可以做成「食物盲盒扭蛋機」的感覺，搭配可愛的插畫角色，減少對即期品的刻板印象。' },
+        { memberId: 4, tag: '💡 核心靈感', text: '可以設計「校園揪團共食」功能，讓大家湊單分攤外送費或一起去領取大份量惜食盒。' },
+        { memberId: 5, tag: '⚙️ 技術工具', text: '加入 AI 拍照辨識冰箱剩餘食材，自動推薦 3 道 15 分鐘內能完成的宿舍電鍋料理！' },
+        { memberId: 6, tag: '💡 核心靈感', text: '如果能跟學校餐廳合作，在取餐櫃加上簡單的溫控感測器與 QR Code 智慧鎖，半夜也能領取。' },
+        { memberId: 7, tag: '🎯 解決痛點', text: '可以結合碳足跡計算器，每次拯救一份食物就累積「減碳點數」，兌換校園咖啡折價券！' }
+      ];
+
+      state.memberNames = { ...sampleNames };
+      updateMemberNamesInUI();
+      saveWorkspaceSettings({ memberNames: state.memberNames });
+
+      for (const s of samples) {
+        await window.submitIdea(s.memberId, s.text);
+        // 稍微錯開時間戳
+        await new Promise(r => setTimeout(r, 40));
+      }
+      showToast('已成功載入 7 位組員的範例靈感！快去「整合發想中心」試試看吧', 'success');
+    };
+
+    window.exportToMarkdown = function() {
+      let md = `# ${state.projectTitle}\n\n`;
+      md += `> 匯出時間：${new Date().toLocaleString('zh-TW')}\n`;
+      md += `> 總計靈感數：${state.ideas.length} 則\n\n`;
+
+      if (state.consensusNotes.trim()) {
+        md += `## 📌 團隊共識筆記\n\n${state.consensusNotes.trim()}\n\n---\n\n`;
+      }
+
+      md += `## 💬 7 位組員靈感收集\n\n`;
+      MEMBER_THEMES.forEach(m => {
+        const mName = state.memberNames[m.id] || `組員 ${m.id}`;
+        const mIdeas = state.ideas.filter(i => Number(i.memberId) === m.id);
+        md += `### ${mName} (${mIdeas.length} 則)\n`;
+        if (mIdeas.length === 0) {
+          md += `- （尚無靈感）\n`;
+        } else {
+          mIdeas.forEach(i => {
+            md += `- **[${i.tag}]** ${i.text.replace(/\n/g, ' ')} _(${formatTime(i.createdAt)})_\n`;
+          });
+        }
+        md += `\n`;
+      });
+
+      if (state.syntheses.length > 0) {
+        md += `---\n\n## ✨ AI 整合發想紀錄\n\n`;
+        state.syntheses.forEach((s, idx) => {
+          md += `### 紀錄 ${idx + 1}：${s.modeLabel} (${formatFullTime(s.createdAt)})${s.pinned ? ' [📌 已釘選]' : ''}\n`;
+          if (s.customPrompt) md += `> 補充條件：${s.customPrompt}\n\n`;
+          md += `${s.content}\n\n---\n\n`;
+        });
+      }
+
+      const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${state.projectTitle || '專題靈感紀錄'}.md`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('已匯出 Markdown 紀錄檔！', 'success');
+    };
+
+    // ==========================================
+    // 10. 頁籤切換與基礎事件綁定
+    // ==========================================
+    window.switchTab = function(tab) {
+      state.activeTab = tab;
+      const wallView = document.getElementById('wallView');
+      const hubView = document.getElementById('hubView');
+      const tabWallBtn = document.getElementById('tabWallBtn');
+      const tabHubBtn = document.getElementById('tabHubBtn');
+
+      if (tab === 'wall') {
+        wallView.classList.remove('hidden');
+        hubView.classList.add('hidden');
+        tabWallBtn.className = 'px-3.5 py-1.5 rounded-lg text-sm font-semibold transition-all bg-white text-indigo-700 shadow-sm flex items-center gap-1.5';
+        tabHubBtn.className = 'px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all text-slate-600 hover:text-slate-900 flex items-center gap-1.5';
+      } else {
+        wallView.classList.add('hidden');
+        hubView.classList.remove('hidden');
+        tabHubBtn.className = 'px-3.5 py-1.5 rounded-lg text-sm font-semibold transition-all bg-white text-indigo-700 shadow-sm flex items-center gap-1.5';
+        tabWallBtn.className = 'px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all text-slate-600 hover:text-slate-900 flex items-center gap-1.5';
+        renderHubOverview();
+        renderSynthesisHistory();
+      }
+    };
+
+    function bindStaticEvents() {
+      // 專題標題同步
+      const titleInput = document.getElementById('projectTitleInput');
+      titleInput.addEventListener('input', (e) => {
+        state.projectTitle = e.target.value;
+        saveWorkspaceSettings({ projectTitle: state.projectTitle });
+      });
+
+      // 團隊共識筆記同步
+      const consensusInput = document.getElementById('consensusTextarea');
+      consensusInput.addEventListener('input', (e) => {
+        state.consensusNotes = e.target.value;
+        const statusEl = document.getElementById('consensusSaveStatus');
+        if (statusEl) {
+          statusEl.textContent = '儲存中...';
+          statusEl.className = 'text-xs text-amber-600';
+        }
+        saveWorkspaceSettings({ consensusNotes: state.consensusNotes });
+      });
+
+      // Focus Modal Enter 送出
+      const modalInput = document.getElementById('focusModalInput');
+      modalInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          window.sendIdeaFromModal();
+        }
+      });
+    }
+
+    // ==========================================
+    // 11. 工具函式 (Toast, Confirm Modal, Markdown 解析)
+    // ==========================================
+    function updateSyncBadge(status) {
+      const badge = document.getElementById('syncStatusBadge');
+      if (status === 'connected') {
+        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200/80 shrink-0';
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>即時雲端同步中`;
+      } else if (status === 'local') {
+        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600 border border-slate-200 shrink-0';
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>單機模式`;
+      } else {
+        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-rose-50 text-rose-700 border border-rose-200 shrink-0';
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>離線模式`;
+      }
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      const colors = type === 'success'
+        ? 'bg-emerald-600 text-white'
+        : type === 'error'
+        ? 'bg-rose-600 text-white'
+        : 'bg-slate-800 text-white';
+      toast.className = `${colors} px-4 py-2.5 rounded-xl shadow-lg text-sm font-medium pointer-events-auto transition-all duration-300 transform translate-y-2 opacity-0 max-w-xs sm:max-w-sm`;
+      toast.textContent = message;
+      container.appendChild(toast);
+
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    let confirmCallback = null;
+    function openConfirmModal(title, message, onConfirm) {
+      document.getElementById('confirmModalTitle').textContent = title;
+      document.getElementById('confirmModalMessage').textContent = message;
+      confirmCallback = onConfirm;
+      const modal = document.getElementById('confirmModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.getElementById('confirmModalOkBtn').onclick = () => {
+        closeConfirmModal();
+        if (confirmCallback) confirmCallback();
+      };
+    }
+
+    window.closeConfirmModal = function() {
+      const modal = document.getElementById('confirmModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      confirmCallback = null;
+    };
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function formatTime(ts) {
+      if (!ts) return '';
+      const d = new Date(ts);
+      return d.toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit', hour12: false });
+    }
+
+    function formatFullTime(ts) {
+      if (!ts) return '';
+      const d = new Date(ts);
+      return d.toLocaleString('zh-TW', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false });
+    }
+
+    // 輕量級安全的 Markdown 轉 HTML 解析器 (用於呈現 AI 回覆)
+    function parseSimpleMarkdown(mdText) {
+      if (!mdText) return '';
+      const lines = escapeHtml(mdText).split('\n');
+      let html = '';
+      let inList = false;
+
+      for (let i = 0; i < lines.length; i++) {
+        let line = lines[i].trim();
+
+        // 處理粗體與行內程式碼
+        line = line.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+        line = line.replace(/`([^`]+)`/g, '<code class="px-1 py-0.5 rounded bg-slate-100 text-indigo-700 text-xs">$1</code>');
+
+        if (line.startsWith('### ')) {
+          if (inList) { html += '</ul>'; inList = false; }
+          html += `<h3>${line.slice(4)}</h3>`;
+        } else if (line.startsWith('## ')) {
+          if (inList) { html += '</ul>'; inList = false; }
+          html += `<h2>${line.slice(3)}</h2>`;
+        } else if (line.startsWith('# ')) {
+          if (inList) { html += '</ul>'; inList = false; }
+          html += `<h2>${line.slice(2)}</h2>`;
+        } else if (line.startsWith('- ') || line.startsWith('* ') || /^\d+\.\s/.test(line)) {
+          if (!inList) { html += '<ul>'; inList = true; }
+          const content = line.replace(/^(-|\*|\d+\.)\s+/, '');
+          html += `<li>${content}</li>`;
+        } else if (line === '---' || line === '***') {
+          if (inList) { html += '</ul>'; inList = false; }
+          html += '<hr class="my-4 border-slate-200">';
+        } else if (line === '') {
+          if (inList) { html += '</ul>'; inList = false; }
+        } else {
+          if (inList) { html += '</ul>'; inList = false; }
+          html += `<p>${line}</p>`;
+        }
+      }
+      if (inList) html += '</ul>';
+      return html;
+    }
+
+    // 啟動應用程式
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
